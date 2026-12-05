@@ -16,9 +16,18 @@ internal static class M31Regression
         Table(C,R("LocEnglish.tsv"));
         string loc=R("Loc.cs"),mod=R("ToolkitMod.cs"),ui=R("ToolkitUi.cs"),explorer=R("ExplorerUi.cs"),bridge=R("StarlightBridge.cs"),
             input=R("InputCapture.cs"),player=R("PlayerTools.cs"),capture=R("CaptureUi.cs"),project=R("CreatorToolkit.csproj");
-        // Language: game locale first, English for every non-Russian locale, live polling.
-        C(loc.Contains("director.GetCurrentLocaleCode()")&&loc.Contains("StartsWith(\"ru\", StringComparison.OrdinalIgnoreCase)")&&
-          loc.Contains("Application.systemLanguage")&&loc.Contains("\"CreatorToolkit.LocEnglish.tsv\""),"language: native locale code, ru* = Russian, everything else English");
+        C(LocaleCodePolicy.SupportedLanguage("en-GB")=="en"&&LocaleCodePolicy.SupportedLanguage("en-US")=="en",
+          "language: British and American English use the English table");
+        C(LocaleCodePolicy.SupportedLanguage("zh-CN")=="zh"&&LocaleCodePolicy.SupportedLanguage("zh-Hant-TW")=="zh"&&
+          LocaleCodePolicy.SupportedLanguage(" ZH_hans ")=="zh","language: Chinese locale variants use the Chinese table");
+        C(LocaleCodePolicy.SupportedLanguage("ru-RU")=="ru"&&LocaleCodePolicy.SupportedLanguage("pt-BR")=="pt"&&
+          LocaleCodePolicy.SupportedLanguage("es-419")=="es","language: supported regional variants keep their language");
+        C(LocaleCodePolicy.SupportedLanguage("rum")==null&&LocaleCodePolicy.SupportedLanguage(" ")==null&&
+          LocaleCodePolicy.SupportedLanguage(null)==null,"language: unsupported and unset locale codes are distinct from Russian");
+        C(loc.Contains("director.GetCurrentLocaleCode()")&&loc.Contains("CultureInfo.CurrentUICulture.Name")&&
+          loc.Contains("SystemCode(Application.systemLanguage)")&&loc.Contains("SystemLanguage.Chinese or")&&
+          loc.Contains("Language { get; private set; } = \"en\"")&&loc.Contains("SupportedLanguage(code) ?? \"en\""),
+          "language: game locale, OS UI culture, Unity system language and English default are wired");
         C(mod.Contains("(\"ui language\",Loc.Tick)")&&mod.Contains("case \"lang-en\"")&&mod.Contains("case \"loc-misses\"")&&mod.Contains("UiLanguage: "),
           "language: ticked live, test overrides and diagnostics");
         C(project.Contains("LogicalName=\"CreatorToolkit.LocEnglish.tsv\"")&&project.Contains("LogicalName=\"CreatorToolkit.icon.png\"")&&!project.Contains(".en.tsv\""),
@@ -26,8 +35,10 @@ internal static class M31Regression
         C(loc.Contains("_sceneReady ? ReadGameLocale() : null")&&loc.Contains("loader.IsSceneLoadInProgress")&&loc.Contains("if (code != _candidate) { _candidate = code; return; }")&&
           mod.Contains("OnSceneWasLoaded(int buildIndex,string sceneName)=>Loc.SceneLoaded(sceneName)"),"language: the boot default locale is ignored until a real scene, two polls agree");
         string mapHost=File.ReadAllText(Path.Combine(root,"src","slimemap","SlimeMapHost.cs")),fpsHost=File.ReadAllText(Path.Combine(root,"src","slimefps","SlimeFpsHost.cs"));
-        C(mapHost.Contains("Loc.Tick();")&&fpsHost.Contains("Loc.Tick();"),"language: standalone hosts tick the locale poll every frame");
-        C(loc.Contains("internal static string MapLocale(")&&loc.Contains("private static string TableName(")&&loc.Contains("\"CreatorToolkit.\" + TableName(lang) + \".tsv\"")&&loc.Contains("internal static string Language"),
+        C(mapHost.Contains("try { UpdateFrame(); }")&&mapHost.Contains("Loc.Tick();")&&mapHost.Contains("Loc.SceneLoaded(sceneName)")&&
+          mapHost.Contains("_ui.SyncLanguage();")&&fpsHost.Contains("Loc.Tick();"),"language: standalone hosts tick the locale poll and SlimeMap refreshes translated text");
+        C(loc.Contains("private static string TableName(")&&loc.Contains("\"CreatorToolkit.\" + TableName(lang) + \".tsv\"")&&
+          loc.Contains("\"CreatorToolkit.LocEnglish.tsv\""),
           "language: per-locale tables with English fallback");
         foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(project,"LogicalName=\"CreatorToolkit\\.(Loc[A-Za-z]+\\.tsv)\""))
         {

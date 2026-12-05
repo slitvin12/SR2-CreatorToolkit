@@ -93,7 +93,7 @@ Since the Radiant filter spawns pure Radiant species cleanly, you can turn any o
 
 If you only want the minimap/atlas or graphics optimization without the full creator menu, both modules are also released as standalone mods built from this repository:
 
-- **[SlimeMap](https://github.com/slitvin12/SlimeMap)** ([Download](https://github.com/slitvin12/SlimeMap/releases/latest)) — Standalone minimap, compass, radar, custom waypoints, and atlas overlay (**F7**, config in `UserData\SlimeMap\navigation.cfg`).
+- **[SlimeMap](https://github.com/slitvin12/SlimeMap)** ([Download](https://github.com/slitvin12/SlimeMap/releases/latest)) — Standalone minimap, compass, radar, custom waypoints, and atlas overlay (**F7**, config in `UserData\SlimeMap\navigation.cfg`). SlimeMap uses your system display language until the game language is available. Regional variants such as `en-GB` and `zh-CN` use the English and Simplified Chinese translations respectively.
 - **[SlimeFPS](https://github.com/slitvin12/SlimeFPS)** ([Download](https://github.com/slitvin12/SlimeFPS/releases/latest)) — Graphics optimization presets, LOD/decor/shadow controls, runtime FPS limiter, smooth physics, and FPS counter (**F8**, config in `UserData\SlimeFPS`).
 
 When `SlimeMap.dll` or `SlimeFPS.dll` is present in `Mods\`, Creator Toolkit detects it automatically and hands over navigation / FPS optimization without duplicate HUD overlays or double counters.
