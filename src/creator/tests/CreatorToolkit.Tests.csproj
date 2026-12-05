@@ -24,6 +24,7 @@
     <Compile Include="..\MapChromePolicy.cs" Link="MapChromePolicy.cs" />
     <Compile Include="..\MapExplorerPolicy.cs" Link="MapExplorerPolicy.cs" />
     <Compile Include="..\MenuHotkeyPolicy.cs" Link="MenuHotkeyPolicy.cs" />
+    <Compile Include="..\LocaleCodePolicy.cs" Link="LocaleCodePolicy.cs" />
     <Compile Include="..\ActionHotkeyPolicy.cs" Link="ActionHotkeyPolicy.cs" />
     <Compile Include="..\UiPolishPolicy.cs" Link="UiPolishPolicy.cs" />
     <Compile Include="..\GordoMapPolicy.cs" Link="GordoMapPolicy.cs" />
