@@ -1327,6 +1327,8 @@ internal sealed class FpsDeepEngine
         CulledPointLights = lights;
     }
 
+    internal void RefreshLocalizedStatus() => UpdateStatus();
+
     private void UpdateStatus()
     {
         if (!Active)

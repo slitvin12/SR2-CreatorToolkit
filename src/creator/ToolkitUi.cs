@@ -853,6 +853,7 @@ internal sealed partial class ToolkitUi
         if(_languageGeneration==Loc.Generation)return;
         _languageGeneration=Loc.Generation;
         _buttonLabels.Clear();_ellipsized.Clear();_confirmText=null;_footerSource=null;
+        _app.Optimization?.RefreshLocalizedStatus();
         OnLanguageChanged();SyncLocaleFont();
     }
     partial void OnLanguageChanged();

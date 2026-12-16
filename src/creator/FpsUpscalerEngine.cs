@@ -6,6 +6,7 @@ using Il2CppInterop.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
+using UnityEngine.SceneManagement;
 
 namespace CreatorToolkit;
 
@@ -153,6 +154,7 @@ internal sealed class FpsUpscalerEngine
     private FpsUpscalerRequest _request = FpsUpscalerRequest.Off;
     private int _activeRenderPercent = 100;
     private float _nextReadback;
+    private bool _suspendedForNativeUi;
 
     // Hardware & pipeline capability probe results (read-only)
     internal bool DlssDetected { get; private set; }
@@ -175,6 +177,7 @@ internal sealed class FpsUpscalerEngine
     internal bool LiveStpActive { get; private set; }
     internal int DisabledPassCount => FpsUpscalerPolicy.CountDisabledPasses(EffectivePasses);
     internal bool FgCleanFramesActive => _request.FgCleanFrames && _frameLease != null;
+    internal bool SuspendedForNativeUi => _suspendedForNativeUi;
     internal bool Active => _request.Any || _drsLease != null || _camDrsLease != null || _frameLease != null;
     internal int Conflicts { get; private set; }
     internal string Status { get; private set; } = "";
@@ -324,13 +327,23 @@ internal sealed class FpsUpscalerEngine
         // 2. Upscaling (DLSS / DLAA / FSR 2 / STP if shaders present / TAAU)
         if (request.Backend != FpsUpscaleBackend.Off)
         {
-            var resolved = FpsUpscalerPolicy.BestAvailable(request.Backend, DlssDetected, Fsr2Detected, StpSupported);
-            int basePct = FpsUpscalerPolicy.ResolveRenderPercent(resolved, request.Preset, request.CustomScalePercent);
-            int targetPct = FpsUpscalerPolicy.ResolveAdaptiveRenderPercent(basePct, adaptiveTier, request.AdaptiveDrs);
-            ApplyUpscaler(resolved, request.Preset, targetPct, request.SharpnessPercent);
+            if (NativeScreenSpaceUiOpen(_app))
+            {
+                _suspendedForNativeUi = true;
+                RestoreUpscaler();
+            }
+            else
+            {
+                _suspendedForNativeUi = false;
+                var resolved = FpsUpscalerPolicy.BestAvailable(request.Backend, DlssDetected, Fsr2Detected, StpSupported);
+                int basePct = FpsUpscalerPolicy.ResolveRenderPercent(resolved, request.Preset, request.CustomScalePercent);
+                int targetPct = FpsUpscalerPolicy.ResolveAdaptiveRenderPercent(basePct, adaptiveTier, request.AdaptiveDrs);
+                ApplyUpscaler(resolved, request.Preset, targetPct, request.SharpnessPercent);
+            }
         }
         else
         {
+            _suspendedForNativeUi = false;
             RestoreUpscaler();
         }
 
@@ -347,9 +360,73 @@ internal sealed class FpsUpscalerEngine
         WriteLiveRenderPercent(nextPct);
     }
 
+    private static bool NativeScreenSpaceUiOpen(ToolkitMod app)
+    {
+        try
+        {
+            if (NativeUiPriority.HasNativeFocus) return true;
+            if (app?.Map != null && app.Map.NativeMapOpen) return true;
+            if (Time.timeScale == 0f) return true;
+            int count = SceneManager.sceneCount;
+            for (int i = 0; i < count; i++)
+            {
+                var sc = SceneManager.GetSceneAt(i);
+                if (!sc.IsValid()) continue;
+                string name = sc.name;
+                if (!string.IsNullOrEmpty(name) && name.StartsWith("MenuLayer_", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+        }
+        catch { return true; }
+        return false;
+    }
+
+    // Runs every frame (including during additive MenuLayer_* scene load when Ready is briefly false):
+    // SR2's Options/Pedia/Pause menus render on a ScreenSpace-Camera Canvas using SDFUI/SDFRoundedRectangle
+    // and RectMask2D, which break if HDRP dynamic resolution (<100%) scales Camera.main's _ScreenParams.
+    // Automatically suspend dynamic resolution while any native modal/menu UI is open, and seamlessly
+    // resume the requested upscaler once 3D gameplay resumes.
+    internal void TickNativeUiGuard()
+    {
+        if (ModInterop.SlimeFpsPresent) return;
+        if (_request.Backend == FpsUpscaleBackend.Off)
+        {
+            _suspendedForNativeUi = false;
+            return;
+        }
+
+        if (NativeScreenSpaceUiOpen(_app))
+        {
+            if (!_suspendedForNativeUi)
+            {
+                _suspendedForNativeUi = true;
+                if (_drsLease != null || _camDrsLease != null)
+                    RestoreUpscaler();
+                UpdateStatus();
+            }
+            return;
+        }
+
+        if (_suspendedForNativeUi && (_app == null || _app.Ready))
+        {
+            _suspendedForNativeUi = false;
+            var resolved = FpsUpscalerPolicy.BestAvailable(_request.Backend, DlssDetected, Fsr2Detected, StpSupported);
+            int basePct = FpsUpscalerPolicy.ResolveRenderPercent(resolved, _request.Preset, _request.CustomScalePercent);
+            int tier = _app?.Optimization?.Deep?.AdaptiveTier ?? 0;
+            int targetPct = FpsUpscalerPolicy.ResolveAdaptiveRenderPercent(basePct, tier, _request.AdaptiveDrs);
+            ApplyUpscaler(resolved, _request.Preset, targetPct, _request.SharpnessPercent);
+            RefreshReadback();
+            UpdateStatus();
+        }
+    }
+
+    internal void RefreshLocalizedStatus() => UpdateStatus();
+
     internal void Tick()
     {
-        if (!Active || !_app.Ready) return;
+        if (!Active) return;
+        TickNativeUiGuard();
+        if (!_app.Ready) return;
         // Re-apply camera-specific FrameSettings / Upscaler if Camera.main changed after scene load
         var cam = Camera.main;
         if (Live(cam))
@@ -361,7 +438,7 @@ internal sealed class FpsUpscalerEngine
                     (_frameLease == null || !Live(_frameLease.Hd) || _frameLease.Hd.Pointer != hd.Pointer))
                     ApplyFrameSettings(_request.DisabledPasses, _request.FgCleanFrames);
 
-                if (_request.Backend != FpsUpscaleBackend.Off &&
+                if (!_suspendedForNativeUi && _request.Backend != FpsUpscaleBackend.Off &&
                     (_camDrsLease == null || !Live(_camDrsLease.Cam) || _camDrsLease.Cam.Pointer != cam.Pointer))
                 {
                     var resolved = FpsUpscalerPolicy.BestAvailable(_request.Backend, DlssDetected, Fsr2Detected, StpSupported);
@@ -837,19 +914,26 @@ internal sealed class FpsUpscalerEngine
             Status = FpsLocCatalog.T("status.upscale.off");
             return;
         }
-        string name = ActiveBackend switch
+        var shownBackend = _suspendedForNativeUi && _request.Backend != FpsUpscaleBackend.Off
+            ? FpsUpscalerPolicy.BestAvailable(_request.Backend, DlssDetected, Fsr2Detected, StpSupported)
+            : ActiveBackend;
+        int shownPct = _suspendedForNativeUi && _request.Backend != FpsUpscaleBackend.Off
+            ? FpsUpscalerPolicy.ResolveRenderPercent(shownBackend, _request.Preset, _request.CustomScalePercent)
+            : _activeRenderPercent;
+        string name = shownBackend switch
         {
-            FpsUpscaleBackend.DLSS => _activeRenderPercent >= 100 ? "DLAA" : "DLSS",
-            FpsUpscaleBackend.FSR2 => _activeRenderPercent >= 100 ? "FSR 2 Native" : "FSR 2",
+            FpsUpscaleBackend.DLSS => shownPct >= 100 ? "DLAA" : "DLSS",
+            FpsUpscaleBackend.FSR2 => shownPct >= 100 ? "FSR 2 Native" : "FSR 2",
             FpsUpscaleBackend.STP => "STP",
             FpsUpscaleBackend.TAAU => "TAAU",
             _ => FpsLocCatalog.T("state.off")
         };
-        Status = FpsLocCatalog.Format("status.upscale.active", name, _activeRenderPercent, DisabledPassCount);
+        Status = FpsLocCatalog.Format("status.upscale.active", name, shownPct, DisabledPassCount);
     }
 
     internal void Restore()
     {
+        _suspendedForNativeUi = false;
         RestoreUpscaler();
         RestoreFrameSettings();
         _request = FpsUpscalerRequest.Off;
@@ -859,6 +943,7 @@ internal sealed class FpsUpscalerEngine
     internal string Diagnostics() => "UpscalerHDRP: " + JsonSerializer.Serialize(new
     {
         Active,
+        SuspendedForNativeUi = _suspendedForNativeUi,
         DlssDetected,
         Fsr2Detected,
         StpSupported,

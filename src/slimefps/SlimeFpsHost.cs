@@ -176,7 +176,7 @@ public sealed class ToolkitMod : MelonMod
         _readyTicks = new (string, Action)[] { ("graphics optimization", Optimization.Tick) };
         _alwaysTicks = new (string, Action)[]
         {
-            ("capture", Capture.Tick), ("fps telemetry", FpsTelemetry.Tick), ("hook coexistence", HookCoexistence.Tick), ("mod interop", ModInterop.Tick), ("starlight bridge", StarlightBridge.Tick),
+            ("upscaler native ui guard", () => Optimization?.Upscaler?.TickNativeUiGuard()), ("capture", Capture.Tick), ("fps telemetry", FpsTelemetry.Tick), ("hook coexistence", HookCoexistence.Tick), ("mod interop", ModInterop.Tick), ("starlight bridge", StarlightBridge.Tick),
         };
         _lateTicks = new (string, Action)[] { ("camera fov", Capture.LateTick) };
         InstalledHooks = InstallLoadingHook();

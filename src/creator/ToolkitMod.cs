@@ -203,7 +203,7 @@ public sealed class ToolkitMod : MelonMod
             ("camera poses",()=>CreatorPoseTools.Instance?.Tick())};
         _alwaysTicks=new (string,Action)[]{("cinematic rate",CinematicRate.Tick),("navigation settings",Navigation.Tick),("atlas",Map.Tick),("minimap terrain",MiniMapTerrain.Tick),("selftest",Tests.Tick),("native atlas probe",MapProbe.Tick),
             ("native UI probe",UiProbe.Tick),("M15 slider probe",SliderProbe.Tick),("functional suite",Audit.Tick),("hook coexistence",HookCoexistence.Tick),("mod interop",ModInterop.Tick),("starlight bridge",StarlightBridge.Tick)};
-        _m30Ticks=new (string,Action)[]{("capture",Capture.Tick),("save names",SaveNames.Tick),("ui language",Loc.Tick),("icon export",IconExport.Tick),("screenshots",()=>CreatorScreenshotTools.Instance?.Tick())}; // every frame, main menu too
+        _m30Ticks=new (string,Action)[]{("capture",Capture.Tick),("save names",SaveNames.Tick),("ui language",Loc.Tick),("icon export",IconExport.Tick),("screenshots",()=>CreatorScreenshotTools.Instance?.Tick()),("upscaler native ui guard",()=>Optimization?.Upscaler?.TickNativeUiGuard())}; // every frame, main menu too
         _lateTicks=new (string,Action)[]{("drone panel layout",DronePanels.LateTick)};
         _m30LateTicks=new (string,Action)[]{("camera fov",Capture.LateTick),("smooth camera",()=>CreatorCameraRigTools.Instance?.LateTick())};
         _m28LateTicks=new (string,Action)[]{("drone toggle",DroneToggle.LateTick),("compass icons",Compass.LateTick),("player marker",PlayerMarker.LateTick)};

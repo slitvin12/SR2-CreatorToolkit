@@ -115,6 +115,11 @@ internal static class M31Regression
           player.Contains("StarlightBridge.NoClipActive"),"starlight: cheat flags shown, flight refuses while NoClip is on");
         C(bridge.Contains("Starlight.Buttons.CustomPauseMenuButton")&&bridge.Contains("\"AddTranslation\""),"starlight: pause-menu button through the public API");
         C(mod.Contains("StarlightBridge.Configure(this)")&&mod.Contains("AssemblyVersion(\"0.10.1.0\")"),"starlight: configured; release 0.10.1");
+        string upscaler=R("FpsUpscalerEngine.cs");
+        C(upscaler.Contains("internal void TickNativeUiGuard()")&&upscaler.Contains("MenuLayer_")&&
+          mod.Contains("TickNativeUiGuard()")&&fpsHost.Contains("TickNativeUiGuard()")&&
+          ui.Contains("_app.Optimization?.RefreshLocalizedStatus();"),
+          "upscaler: dynamic resolution auto-suspends while native MenuLayer_/Options/Pedia UI is open and refreshes localized status on language switch");
     }
 
     private static void Table(Action<bool,string> C,string tsv)

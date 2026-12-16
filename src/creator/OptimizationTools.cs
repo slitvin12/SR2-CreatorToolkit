@@ -35,6 +35,15 @@ internal sealed class OptimizationTools
     internal void ApplyRuntime(M25RuntimeRequest request){RequireReady();Runtime.Apply(request);UiRevision++;}
     internal void ApplyDeep(FpsEngineRequest request){RequireReady();Deep.Apply(request);Upscaler.UpdateAdaptiveTier(Deep.AdaptiveTier);UiRevision++;if(Deep.Active)_app.Notify(Deep.Status);}
     internal void ApplyUpscaler(FpsUpscalerRequest request){RequireReady();Upscaler.Apply(request,Deep.AdaptiveTier);UiRevision++;if(Upscaler.Active)_app.Notify(Upscaler.Status);}
+    internal void RefreshLocalizedStatus()
+    {
+        string prevUp = Upscaler.Status;
+        string prevDeep = Deep.Status;
+        Upscaler.RefreshLocalizedStatus();
+        Deep.RefreshLocalizedStatus();
+        if (!string.IsNullOrEmpty(prevUp) && _app.Status == prevUp) _app.Status = Upscaler.Status;
+        else if (!string.IsNullOrEmpty(prevDeep) && _app.Status == prevDeep) _app.Status = Deep.Status;
+    }
     internal bool MaximumActive=>_maximum.Active;
     internal string MaximumStatus=>_maximum.Status;
     internal bool MaximumPresetActive=>_maximum.MaximumPreset;
