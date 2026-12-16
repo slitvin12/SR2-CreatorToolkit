@@ -91,6 +91,10 @@
 
 Если в `Mods\` рядом лежат `SlimeMap.dll` или `SlimeFPS.dll`, Creator Toolkit определяет их автоматически и уступает им соответствующие функции без конфликтов и двойных оверлеев.
 
+> **Определение языка (Creator Toolkit и SlimeMap):** пока не загружена локаль игры, интерфейс автоматически берёт язык ОС (`CultureInfo.CurrentUICulture` с фолбэком на `Application.systemLanguage`), а региональные варианты вроде `en-GB` и `zh-CN` / `zh-Hans` автоматически сопоставляются с английским и китайским переводом.
+>
+> *English:* **Locale detection (Creator Toolkit & SlimeMap):** until the game locale loads, the UI uses your OS display culture (`CultureInfo.CurrentUICulture`, falling back to Unity system language) and maps regional variants such as `en-GB` and `zh-CN` / `zh-Hans` to the English and Simplified Chinese tables automatically.
+
 ---
 
 ## Совместимость с другими модами
@@ -113,6 +117,8 @@
   - Автоматическое подключение к `ClassicSlimes.ClassicIsland` через статическую рефлексию (без зависимости от `ClassicSlimes.dll`; общая поддержка со **SlimeMap**).
   - Быстрый телепорт к **Древнему порталу (Оранжерея)** и всем **6 биомам Острова Классики** (**Бухта Прибытия**, **Изумрудная Рад-Низина**, **Терраса Квантовых Руин**, **Хрустальная Вершина Мозаики**, **Каньонный Трек Ртути**, **Аномальный Грот Глитча**) с соблюдением кооп-правил и `Map.Busy`.
   - Топографические контуры острова и пины биомов на мини-карте (в режимах Рельеф и Радар, по курсу и север сверху), синхронизация 2 узлов карты, метка Древнего портала на карте и компасе, а также отображение текущего биома в Инфо-HUD и навигации на всех **9 языках**.
+- **Улучшенное определение локали и полировка английских / китайских настроек SlimeMap ([#1](https://github.com/slitvin12/SR2-CreatorToolkit/pull/1), спасибо `@Akiba275`):**
+  - Вынесена политика нормализации кодов языка (`LocaleCodePolicy`), добавлена опора на `CultureInfo.CurrentUICulture` до загрузки локали игры, корректная обработка `SystemLanguage.Chinese` и региональных вариантов (`en-GB`, `zh-CN`, `zh-Hans`, `zh-Hant-TW`), а также уточнены формулировки настроек мини-карты и компаса на английском и китайском языках.
 
 ### Новое в 0.10.0 (с движком SlimeFPS `1.2.0`)
 
@@ -164,7 +170,7 @@ powershell -ExecutionPolicy Bypass -File src\creator\install.ps1
 
 - `src/creator/` — исходный код Creator Toolkit (C# / IL2CPP), таблицы локализации на 9 языков и встроенные атласы.
 - `src/slimemap/`, `src/slimefps/` — автономные сборки [SlimeMap](https://github.com/slitvin12/SlimeMap) и [SlimeFPS](https://github.com/slitvin12/SlimeFPS) на базе общих модулей.
-- `src/creator/tests/` — офлайн-набор проверок политик, локализации и статической проводки (`5243` проверки).
+- `src/creator/tests/` — офлайн-набор проверок политик, локализации и статической проводки (`5247` проверок).
 - `src/agentdirector/` и `tools/ct-test/` — опциональный мост автоматизации и сценарии тестирования.
 - `docs/` — сайт проекта на GitHub Pages, руководство и медиа-материалы.
 

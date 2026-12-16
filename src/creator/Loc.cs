@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -13,7 +14,7 @@ namespace CreatorToolkit;
 // switch in the game options applies live.
 internal static class Loc
 {
-    internal static string Language { get; private set; } = "ru";
+    internal static string Language { get; private set; } = "en";
     internal static bool English => Language != "ru";
     internal static string LocaleCode { get; private set; } = "";
     internal static int Generation { get; private set; }
@@ -46,7 +47,7 @@ internal static class Loc
         if (!_initialized)
         {
             _initialized = true;
-            Apply(SystemCode(Application.systemLanguage), "system");
+            Apply(ReadSystemLocale(), "system");
         }
         float now = Time.unscaledTime;
         if (now < _nextPoll) return;
@@ -86,22 +87,12 @@ internal static class Loc
     }
 
     internal static bool IsRussianCode(string code)
-        => code != null && code.Trim().StartsWith("ru", StringComparison.OrdinalIgnoreCase);
+        => LocaleCodePolicy.SupportedLanguage(code) == "ru";
 
-    // Game locale codes carry region suffixes (pt-BR, zh-Hans, es-419...); the tables are per language family.
-    internal static string MapLocale(string code)
+    private static string ReadSystemLocale()
     {
-        if (string.IsNullOrEmpty(code)) return "en";
-        code = code.Trim().ToLowerInvariant();
-        if (code.StartsWith("ru")) return "ru";
-        if (code.StartsWith("zh")) return "zh";
-        if (code.StartsWith("es")) return "es";
-        if (code.StartsWith("pt")) return "pt";
-        if (code.StartsWith("fr")) return "fr";
-        if (code.StartsWith("de")) return "de";
-        if (code.StartsWith("ja")) return "ja";
-        if (code.StartsWith("ko")) return "ko";
-        return "en";
+        string code = CultureInfo.CurrentUICulture.Name;
+        return LocaleCodePolicy.SupportedLanguage(code) != null ? code : SystemCode(Application.systemLanguage);
     }
 
     private static string SystemCode(SystemLanguage lang) => lang switch
@@ -111,7 +102,7 @@ internal static class Loc
         SystemLanguage.German => "de",
         SystemLanguage.Japanese => "ja",
         SystemLanguage.Korean => "ko",
-        SystemLanguage.ChineseSimplified or SystemLanguage.ChineseTraditional => "zh",
+        SystemLanguage.Chinese or SystemLanguage.ChineseSimplified or SystemLanguage.ChineseTraditional => "zh",
         SystemLanguage.Spanish => "es",
         SystemLanguage.Portuguese => "pt",
         _ => "en",
@@ -121,7 +112,7 @@ internal static class Loc
     {
         if (string.Equals(code, LocaleCode, StringComparison.Ordinal)) return;
         LocaleCode = code;
-        string lang = MapLocale(code);
+        string lang = LocaleCodePolicy.SupportedLanguage(code) ?? "en";
         if (lang == Language && Generation > 0) return;
         Language = lang;
         if (lang != "ru") EnsureLoaded(lang);

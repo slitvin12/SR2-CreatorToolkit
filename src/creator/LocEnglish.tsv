@@ -2169,7 +2169,7 @@ SOS и инфо-HUD — на сеанс · клавиши, FPS и графика
 Иначе карта поворачивается вместе с камерой	Otherwise the map rotates with the camera
 Полоса меток над миникартой	Marker strip above the minimap
 Дальность компаса	Compass range
-Меток компаса	Compass markers
+Меток компаса	Max compass markers
 Сбросить вид	Reset view
 Графикой и счётчиком FPS управляет мод SlimeFPS.\nВ Creator Toolkit эти настройки отключены, пока загружен SlimeFPS.\nОткройте меню SlimeFPS клавишей F8.	Graphics and the FPS counter are managed by the SlimeFPS mod.\nThese settings are disabled in Creator Toolkit while SlimeFPS is loaded.\nOpen the SlimeFPS menu with F8.
 Навигацией управляет мод SlimeMap	Navigation is managed by the SlimeMap mod
