@@ -26,12 +26,16 @@ internal static class MultiplayerPolicy
     {
         "freeze time", "freeze mobs", "cinematic time rate", "m26 acceptance time rate", "Ускорить симуляцию в 5 раз?",
         "cinematic time pin", "cinematic smooth step", "Разрешить ускорение симуляции?", "frame profile",
+        "stage freeze radius", "stage unfreeze", "stage face camera", "stage unlock time", "stage lighting preset",
+        "stage clean tarrs", "stage clean plorts", "stage clean food", "stage clean chickens", "hotkey stage freeze",
     };
     private static readonly HashSet<string> HostWorld = new(StringComparer.Ordinal)
     {
         "weather", "clear weather", "native weather", "set hour", "set time", "time +1", "time +6", "tarr",
         "Дождаться твёрдой фазы Aurora?",
         "Включить автокормление загонов?", "Включить фермерского помощника?", "Накормить голодных слаймов вокруг?",
+        "ranch collect plorts", "ranch thin coops", "ranch ripen gardens", "Включить авто-контроль курятников?",
+        "stage calm slimes",
     };
     private static readonly HashSet<string> Cheat = new(StringComparer.Ordinal)
     {
@@ -39,11 +43,11 @@ internal static class MultiplayerPolicy
         "spawn", "fill ammo", "currency max", "currency add", "currency set", "currency 100000", "currency 10000", "refill vitals",
         "auto refill request", "infinite builder", "free placement", "flight", "hotkey god mode", "hotkey infinite energy",
         "refinery fill request", "refinery all +100 request", "refinery selected fill request", "refinery selected +100 request",
-        "m26 acceptance refinery request", "explorer profile",
+        "m26 acceptance refinery request", "explorer profile", "vac topup all", "Применить пресет вакпака?", "Очистить весь вакпак?",
         // movement (SR2MP: warp / position / noclip)
         "teleport waypoint", "map click teleport", "custom map teleport", "safe custom teleport", "tracking teleport",
         "m27 acceptance tracking teleport", "teleport atlas marker", "recall checkpoint", "safe native phenomenon travel",
-        "atlas return", "return from atlas",
+        "atlas return", "return from atlas", "pose apply",
         // confirmations: permanent save changes and free items
         "Заменить содержимое слота?", "Уменьшить нью-баксы?", "Обнулить нью-баксы?", "Включить автопополнение?",
         "Открыть дверь?", "Заполнить Преобразователь?", "Добавить ресурсы Преобразователя?",
@@ -79,6 +83,9 @@ internal static class MultiplayerPolicy
         // 0.8.1 «Карта»: own markers and the per-save radar file are local
         "custom beacon", "custom color", "radar colour", "radar corral favourites", "radar highlight", "radar hud", "radar radius",
         "radar remove", "radar switch", "radar target", "Очистить радар?",
+        // 0.10.0: local pose bookmark / loadout file management, smooth camera & screenshots
+        "pose save", "pose overwrite", "pose delete", "vac loadout save", "vac loadout delete",
+        "smooth camera", "auto pan", "hotkey smooth camera", "hotkey auto pan", "clean screenshot",
     };
 
     internal static CoopKind Classify(string label)

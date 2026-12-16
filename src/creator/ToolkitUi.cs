@@ -241,6 +241,7 @@ internal sealed partial class ToolkitUi
         _mapCardShown=null;_mapCardSlot=null;_atlasChipSource=null;
         _phenomenaPage=false;_phenomenaScroll=Vector2.zero;_phenomenaSelection="";_timePage=false;
         _infoPage=false;_capturePage=false;_saveNamePage=false;_saveNameDraft="";_farmPage=false;
+        _stagePage=false;_posePage=false;_loadoutPage=false;_poseName="";_loadoutName="";_poseScroll=_loadoutScroll=Vector2.zero;ResetV010FarmUi();ResetV010CaptureUi();
         ResetOptimizationUi();
         PaintTelemetry.Reset();_tabClickAt=0;_tabClickIndex=-1;
         ResetExplorerUi();ResetCreationUi();_headerSlime=null;ResetM27Ui();
@@ -1321,7 +1322,7 @@ internal sealed partial class ToolkitUi
     internal void SetFamilyForTest(int category,string family){SetForTest(1,category,1);_family=family;}
     internal int FilteredCountForTest=>Filter("",_categories[_category],false,_family).Count;
 
-    internal void ShowPage(int tab) { _tab = Mathf.Clamp(tab, 0, TabCount-1); if(_tab==3&&_app.Ready)_hour=_app.World.Hour(); if(_tab==6)_explorerSection=0; if(_tab==7)_farmPage=false; if(_tab==8){_optimizationPage=false;_infoPage=false;} ClearInteraction(); }
+    internal void ShowPage(int tab) { _tab = Mathf.Clamp(tab, 0, TabCount-1); if(_tab==2)_loadoutPage=false; if(_tab==3&&_app.Ready)_hour=_app.World.Hour(); if(_tab==5){_capturePage=false;_stagePage=false;_posePage=false;ResetV010CaptureUi();} if(_tab==6)_explorerSection=0; if(_tab==7)_farmPage=false; if(_tab==8){_optimizationPage=false;_infoPage=false;} ClearInteraction(); }
     internal void ShowTabForTest(int tab)=>ShowPage(tab);
     // Read-only content navigation: the same filter/selection state as Atlas UI.
     internal void ShowCapsules()
@@ -1847,6 +1848,7 @@ internal sealed partial class ToolkitUi
         BeginGroup(area);
         try
         {
+            if(_loadoutPage){VacLoadoutPage(area);return;}
             // 0.8.3: the native Newbucks coin and the balance, then the amount field, add and native maximum right after it.
             // 0.8.6: «Установить» makes the balance exactly the typed amount, «Обнулить» clears it (both ask before a decrease).
             const float maxW = 124, addW = 128, setW = 140, clearW = 124, fieldW = 200, gap = 10;
@@ -1877,7 +1879,8 @@ internal sealed partial class ToolkitUi
             if (Button(new Rect(bx, 2, maxW, 38), "Максимум", _button)) _app.Queue("currency max", () => _app.Actors.AddCurrency(0, true));
             bx += maxW + gap;
             if (Button(new Rect(bx, 2, clearW, 38), "Обнулить", _button)) _app.Actors.RequestSetCurrency(0);
-            L.Label(new Rect(0, 52, area.width, 32), "Заполнить выбранный слот вакпака", _heading);
+            L.Label(new Rect(0, 52, area.width - 252, 32), "Заполнить выбранный слот вакпака", _heading);
+            if (Button(new Rect(area.width - 240, 48, 240, 38), "Пресеты вакпака…", _violetButton)) { _loadoutPage = true; ClearInteraction(); return; }
             var ammo = _app.Context.PlayerState.Ammo;
             float sw = (area.width - (ammo.Slots.Length - 1) * 6) / Math.Max(1, ammo.Slots.Length);
             for (int i = 0; i < ammo.Slots.Length; i++)
@@ -1900,7 +1903,13 @@ internal sealed partial class ToolkitUi
             bool allow = GUI.enabled; GUI.enabled = allow && _ammoSelected != null;
             if (Button(new Rect(x + 16, panelTop + 116, w - 32, 48), "Заполнить " + ModInterop.FillText, _accentButton)) { var entry = _ammoSelected; _app.Actors.RequestAmmo(entry); }
             GUI.enabled = allow;
-            L.Label(new Rect(x + 16, panelTop + 190, w - 32, 106), (ModInterop.CustomVacLimits ? "Замена — с подтверждением. Лимит слота задаёт мод вакпака." : "Замена — с подтверждением. 100 шт. могут превысить ёмкость."), _muted);
+            var vacTools = CreatorVacLoadoutTools.Instance;
+            if (vacTools != null)
+            {
+                if (Button(new Rect(x + 16, panelTop + 174, w - 32, 42), "Пополнить все слоты", _button)) _app.Queue("vac topup all", () => vacTools.TopUpAllSlots());
+                if (Button(new Rect(x + 16, panelTop + 224, w - 32, 42), "Очистить вакпак…", _button)) vacTools.RequestClearAll();
+            }
+            L.Label(new Rect(x + 16, panelTop + 276, w - 32, 114), (ModInterop.CustomVacLimits ? "Замена — с подтверждением. Лимит слота задаёт мод вакпака." : "Замена — с подтверждением. 100 шт. могут превысить ёмкость."), _muted);
         }
         finally { EndGroup(); }
     }
@@ -1927,7 +1936,8 @@ internal sealed partial class ToolkitUi
             for(int i=0;i<4;i++)if(Button(new Rect(18+(i%2)*(half+8),280+(i/2)*52,half,42),times[i],_button))
             {_hour=hours[i];float h=_hour;_app.Queue("set time",()=>world.SetHour(h));}
             Hint(new Rect(18,396,left-36,44),"Только вперёд · таймеры сохраняются",_small);
-            L.Label(new Rect(rightX+18,14,right-36,38),"Погода",_heading);
+            L.Label(new Rect(rightX+18,14,right-236,38),"Погода",_heading);
+            if(Button(new Rect(rightX+right-210,12,192,36),"Режиссёр сцены…",_violetButton)){ShowStageDirectorForTest();return;}
             L.Label(new Rect(rightX+18,56,right-36,42),world.ZoneName,_muted);
             string[] ids={"clear","rain","thunder","slime","pollen","wind","lava","solar"};
             string[] roles={"WeatherClear","WeatherRain","WeatherThunder","WeatherSlime","WeatherPollen","WeatherWind","WeatherLava","WeatherSolar"};
@@ -1963,6 +1973,8 @@ internal sealed partial class ToolkitUi
             if(_timePage){CinematicRatePage(area);return;}
             if(_phenomenaPage){PhenomenaPage(area.width);return;}
             if(_capturePage){CapturePage(area);return;}
+            if(_stagePage){SceneDirectorPage(area);return;}
+            if(_posePage){CameraPosesPage(area);return;}
             var cinema = _app.Cinema;
             // 0.8.4: the three sub-pages in one row, the clean-frame switch, then the teleport points;
             // explanations (the empty-list text too) appear only with «?».
@@ -1973,7 +1985,10 @@ internal sealed partial class ToolkitUi
             {_phenomenaPage=true;ClearInteraction();_app.Queue("native phenomena census",()=>_app.Phenomena.SetInspect(true));return;}
             bool hidden = Toggle(new Rect(0, 58, area.width, 64), "Чистый кадр / скрыть HUD", cinema.HideHud, "Убирает игровой интерфейс и вакпак. Меню остаётся доступно по "+(_app.Hotkey?.Display??"Insert")+".");
             if (hidden != cinema.HideHud) _app.Queue("hide HUD", () => cinema.SetHideHud(hidden));
-            L.Label(new Rect(0, 140, area.width, 35), "Точки телепортации · " + cinema.Waypoints.Count + " / 5", _heading);
+            L.Label(new Rect(0, 140, area.width - 596, 35), "Точки телепортации · " + cinema.Waypoints.Count + " / 5", _heading);
+            if (Button(new Rect(area.width - 588, 136, 196, 38), "Режиссёр сцены…", _violetButton)) { _stagePage = true; ClearInteraction(); return; }
+            if (Button(new Rect(area.width - 384, 136, 200, 38), "Камера-закладки…", _accentButton)) { _posePage = true; ClearInteraction(); return; }
+            if (Button(new Rect(area.width - 176, 136, 176, 38), "Скриншоты…", _goldButton)) { _capturePage = true; _captureTab = 2; ClearInteraction(); return; }
             _waypointName = TextBox("waypoint-name", new Rect(0, 184, area.width - 234, 38), _waypointName, 40, "Название новой точки…");
             bool previous = GUI.enabled; GUI.enabled = previous && cinema.Waypoints.Count < SafetyPolicy.MaxWaypoints;
             if (Button(new Rect(area.width - 218, 184, 218, 38), "Сохранить позицию", _accentButton)) { string name = _waypointName; _app.Queue("save waypoint", () => cinema.SaveWaypoint(name)); _waypointName = ""; }
@@ -2009,9 +2024,11 @@ internal sealed partial class ToolkitUi
         {
             if(_farmPage)
             {
-                L.Label(new Rect(0,0,area.width-220,38),"Фермерский помощник · установленные устройства",_heading);
-                if(Button(new Rect(area.width-200,0,200,40),"Назад",_button)){_farmPage=false;ClearInteraction();return;}
-                FarmPage(area.width,56);
+                L.Label(new Rect(0,0,420,40),"Фермерский помощник",_heading);
+                int fTab=NavigationChoice(new Rect(428,0,area.width-596,40),FarmTabTitles,_farmTab);
+                if(fTab>=0&&fTab!=_farmTab){_farmTab=fTab;ClearInteraction();}
+                if(Button(new Rect(area.width-156,0,156,40),"Назад",_button)){_farmPage=false;ClearInteraction();return;}
+                if(_farmTab==0)FarmPage(area.width,56);else RanchLogisticsPage(area.width,56);
                 return;
             }
             var tools=_app.Convenience;
@@ -2091,7 +2108,7 @@ internal sealed partial class ToolkitUi
 
             // Keys: the menu key first, then the action keys (every one unbound by default).
             // 0.8.4: the cards hug their controls; the explanations (and the room for them) appear only with «?».
-            const float top=48,keyRow=104,stride=50,rowH=40,nameW=200,keyW=196;
+            const float top=48,keyRow=98,stride=38,rowH=34,nameW=200,keyW=196;
             bool help=DetailedHelp;
             float bottom=help?area.height:keyRow+ActionHotkeyPolicy.Count*stride+rowH+20;
             var hotkey=_app.Hotkey;var keys=_app.Shortcuts;
@@ -2103,7 +2120,7 @@ internal sealed partial class ToolkitUi
             {
                 L.Label(new Rect(20,keyRow,nameW,rowH),"Клавиша меню",_muted);
                 if(Button(new Rect(kx,keyRow,keyW,rowH),hotkey.Capturing?"Нажмите клавишу…":hotkey.Display+"  ·  изменить…",hotkey.Capturing?_selectedButton:_button))
-                {if(hotkey.Capturing)hotkey.CancelCapture();else{keys?.CancelCapture();hotkey.StartCapture();}}
+                {if(hotkey.Capturing)hotkey.CancelCapture();else{keys?.CancelCapture();CreatorScreenshotTools.Instance?.CancelCapture();hotkey.StartCapture();}}
                 GUI.enabled=enabled&&!hotkey.IsDefault&&!hotkey.Capturing;
                 if(Button(new Rect(rx,keyRow,rw,rowH),"Insert",_button))hotkey.Reset();
                 GUI.enabled=enabled;

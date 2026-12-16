@@ -49,6 +49,7 @@ internal sealed class ActionHotkeys
         EnsureLoaded();
         if(action<0||action>=_keys.Length)return;
         _app.Hotkey?.CancelCapture();
+        CreatorScreenshotTools.Instance?.CancelCapture();
         Capturing=action;
     }
     internal void CancelCapture()=>Capturing=-1;
@@ -118,6 +119,10 @@ internal sealed class ActionHotkeys
             case "energy":_app.Queue("hotkey infinite energy",()=>{player.InfiniteEnergy=!player.InfiniteEnergy;_app.Notify(player.InfiniteEnergy?"Бесконечная энергия: ВКЛ":"Бесконечная энергия: ВЫКЛ");});break;
             case "hud":{var tools=_app.Convenience;bool show=!tools.ShowHud;_app.Queue("info HUD",()=>{tools.SetHud(show);_app.Notify(show?"Инфо-HUD: ВКЛ":"Инфо-HUD: ВЫКЛ");});break;}
             case "frame":{var cinema=_app.Cinema;bool hide=!cinema.HideHud;_app.Queue("hide HUD",()=>cinema.SetHideHud(hide));break;}
+            case "stage_freeze":{var stage=CreatorStageTools.Instance;if(stage!=null)_app.Queue("hotkey stage freeze",stage.ToggleRadiusFreeze);break;}
+            case "plort_collect":{var ranch=CreatorRanchTools.Instance;if(ranch!=null)_app.Queue("ranch collect plorts",()=>ranch.CollectLoosePlorts());break;}
+            case "smooth_cam":{var rig=CreatorCameraRigTools.Instance;if(rig!=null)_app.Queue("hotkey smooth camera",()=>rig.SetSmoothLook(!rig.SmoothLook));break;}
+            case "auto_pan":{var rig=CreatorCameraRigTools.Instance;if(rig!=null)_app.Queue("hotkey auto pan",()=>rig.SetAutoPan(!rig.AutoPanActive));break;}
         }
     }
     private bool Save()

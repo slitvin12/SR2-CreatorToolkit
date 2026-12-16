@@ -14,8 +14,12 @@ internal sealed partial class ToolkitUi
     {
         var cap = _app.Capture;
         float w = area.width, col = (w - 24) / 2, x = col + 24, lw = col - 40;
-        L.Label(new Rect(0, 0, w - 220, 38), "Камера и запись", _heading);
-        if (Button(new Rect(w - 200, 0, 200, 40), "Назад", _button)) { _capturePage = false; ClearInteraction(); return; }
+        L.Label(new Rect(0, 0, 292, 40), "Камера и запись", _heading);
+        int cTab = NavigationChoice(new Rect(300, 0, w - 468, 40), CaptureTabTitles, _captureTab);
+        if (cTab >= 0 && cTab != _captureTab) { _captureTab = cTab; ClearInteraction(); }
+        if (Button(new Rect(w - 156, 0, 156, 40), "Назад", _button)) { _capturePage = false; ClearInteraction(); return; }
+        if (_captureTab == 1) { SmoothCameraSubPage(area); return; }
+        if (_captureTab == 2) { ScreenshotsSubPage(area); return; }
         Hint(new Rect(0, 42, w - 220, 28), "Всё выключено по умолчанию; выбор сохраняется в capture.cfg.");
         bool enabled = GUI.enabled;
 

@@ -2178,3 +2178,300 @@ SOS и инфо-HUD — на сеанс · клавиши, FPS и графика
 Выберите метку в списке.\nИмя и цвет сохраняются сразу; удаление — с подтверждением.	Pick a marker in the list.\nName and color are saved immediately; deleting asks for confirmation.
 Standalone minimap & compass markers for Slime Rancher 2: terrain, radar, custom waypoints, corner/size/opacity/zoom settings. F7 opens settings (rebindable).\nОтдельная миникарта со всеми метками атласа, рельефом, маркером игрока и настройками навигации. Настройки — клавиша F7 по умолчанию, переназначается в окне настроек.	Standalone minimap & compass markers for Slime Rancher 2: terrain, radar, custom waypoints, corner/size/opacity/zoom settings. F7 opens settings (rebindable).
 Standalone FPS optimizer & frame counter for Slime Rancher 2: presets, LOD/decor range, shadow & post-effect toggles, background FPS cap, smooth physics. F8 opens settings (rebindable).\nОтдельная оптимизация графики и счётчик FPS: пресеты, дальность декора и LOD, тени и постэффекты, лимит FPS в фоне и плавная физика. Настройки — клавиша F8 по умолчанию, переназначается в окне настроек.	Standalone FPS optimizer & frame counter for Slime Rancher 2: presets, LOD/decor range, shadow & post-effect toggles, background FPS cap, smooth physics. F8 opens settings (rebindable).
+Заморозка сцены	Scene freeze
+Фермерский помощник	Farm Helper
+Пресеты вакпака…	Vacpack presets…
+Пополнить все слоты	Top up all slots
+Очистить вакпак…	Clear vacpack…
+Режиссёр сцены…	Scene director…
+Камера-закладки…	Camera poses…
+Загоны и автокорм	Corrals & autofeed
+Логистика и сады	Logistics & gardens
+Сбор свободных плортов	Loose plort collector
+Куда	Target
+Преобразователь	Refinery
+Плорт-маркет	Plort Market
+Силосы	Silos
+25 м	25 m
+50 м	50 m
+80 м	80 m
+120 м	120 m
+15 м	15 m
+30 м	30 m
+60 м	60 m
+100 м	100 m
+Пропускать плорты в загонах: ВКЛ	Skip corral plorts: ON
+Пропускать плорты в загонах: ВЫКЛ	Skip corral plorts: OFF
+Собрать плорты сейчас	Collect plorts now
+Умный курятник	Smart coop cap
+Макс. кур	Max hens
+Макс. петухов	Max roostros
+Удалять старых птиц: ВКЛ	Trim elder birds: ON
+Удалять старых птиц: ВЫКЛ	Trim elder birds: OFF
+Проредить сейчас	Thin coops now
+Авто-контроль: ВКЛ	Auto-cap: ON
+Авто-контроль: ВЫКЛ	Auto-cap: OFF
+Сады и мгновенное созревание	Gardens & instant ripen
+Поливает почву, доращивает всходы и делает плоды спелыми в прогруженных садах.	Waters soil, sprouts empty patches and ripens crops in loaded gardens.
+Созреть все сады	Ripen all gardens
+Продажа в Плорт-маркет начисляет реальные нью-баксы и обновляет табло цен.	Selling to the Plort Market pays real Newbucks and updates the market board.
+Сбор плортов готов	Plort collector ready
+Контроль курятников выключен	Coop cap is off
+Сады готовы к созреванию	Gardens ready to ripen
+Позиция игрока ещё не готова.	Player position is not ready yet.
+Нативный индекс предметов ещё не готов.	Native item index is not ready yet.
+Кооп: сбор плортов доступен только хосту или в одиночной игре.	Co-op: plort collection is only available to the host or in single player.
+Кооп: контроль курятников доступен только хосту или в одиночной игре.	Co-op: coop cap is only available to the host or in single player.
+Кооп: созревание садов доступно только хосту или в одиночной игре.	Co-op: garden ripening is only available to the host or in single player.
+Подходящих свободных плортов в радиусе 	No eligible loose plorts within 
+ м не найдено	 m found
+Преобразователь: передано плортов 	Refinery: deposited plorts 
+Преобразователь полон или плорты не подходят (найдено 	Refinery is full or plorts are ineligible (found 
+Плорт-маркет недоступен в текущей сцене.	Plort Market is unavailable in this scene.
+Плорт-маркет временно закрыт — плорты не тронуты	Plort Market is temporarily shut down — plorts left untouched
+Плорт-маркет: продано 	Plort Market: sold 
+ нью-баксов	 Newbucks
+На рынке не удалось продать найденные плорты (	Could not sell the found plorts on the market (
+Активные силосы ранчо не найдены — плорты не тронуты	No active ranch silos found — plorts left untouched
+Силосы: сложено плортов 	Silos: stored plorts 
+ · нет места для 	 · no space for 
+В силосах нет подходящих свободных слотов (найдено 	No suitable free silo slots available (found 
+Включить авто-контроль курятников?	Enable auto coop cap?
+Каждые 5 секунд прогруженные курятники ранчо будут автоматически прореживаться до заданных лимитов (	Every 5 seconds loaded ranch coops will be automatically thinned to your limits (
+ кур / 	 hens / 
+ петухов	 roostros
+, старые удаляются	, elders removed
+). Лишние птицы удаляются без возврата. При смене мира функция выключается.	). Excess birds are permanently removed. Turns off when changing worlds.
+Авто-контроль курятников: ВКЛ	Auto coop cap: ON
+Авто-контроль курятников включён.	Auto coop cap enabled.
+Авто-контроль курятников остановлен: 	Auto coop cap stopped: 
+Прогруженных курятников не найдено	No loaded coops found
+Курятников: 	Coops: 
+ · убрано лишних птиц: 	 · trimmed excess birds: 
+ (всего 	 (total 
+Реестр садов или время недоступны.	Garden registry or clock is unavailable.
+Прогруженных засаженных садов не найдено	No loaded planted gardens found
+Садов: 	Gardens: 
+ · созрело плодов: 	 · ripened crops: 
+ · новых всходов: 	 · sprouted patches: 
+Режиссёр сцены · актёры, очистка и свет	Scene Director · actors, cleanup & lighting
+Радиус сцены	Stage radius
+Заморожено акторов: 	Frozen actors: 
+Актёры и позирование	Actors & posing
+Заморозить рядом	Freeze nearby
+Разморозить всех	Unfreeze all
+Повернуть к камере	Face camera
+Успокоить слаймов	Calm slimes
+Заморозка останавливает ИИ и физику только в выбранном радиусе. «Успокоить» обнуляет голод, страх, злость и снимает дикость.	Freeze pauses AI & physics only within the chosen radius. «Calm» resets hunger, fear, agitation and clears feral state.
+Точечная очистка	Targeted cleanup
+Удалить Варров	Clear Tarrs
+Свободные плорты	Loose plorts
+Лишняя еда	Loose food
+Дикие курицы	Loose chickens
+Слаймы в загонах, птицы в курятниках и плоды на ветках защищены. Варры удаляются везде в радиусе.	Corralled slimes, cooped birds and growing crops are protected. Tarrs are cleared everywhere in radius.
+Свет и фиксация времени	Lighting & time lock
+Очищать погоду: ВКЛ	Clear weather: ON
+Очищать погоду: ВЫКЛ	Clear weather: OFF
+Снять паузу времени	Unlock clock
+Золотой час · 06:30	Golden Hour · 06:30
+Ясный полдень · 12:00	Clear Noon · 12:00
+Тёплый закат · 17:45	Warm Sunset · 17:45
+Звёздная ночь · 23:00	Starry Night · 23:00
+Устанавливает точный час, замораживает время и по выбору очищает погоду в один клик.	Sets the exact hour, locks world time and optionally clears weather in one click.
+Режиссёр сцены готов	Scene Director ready
+Нативный индекс акторов ещё не готов.	Native actor index is not ready yet.
+Нативный индекс слаймов ещё не готов.	Native slime index is not ready yet.
+Заморожено рядом (	Frozen nearby (
+ м): +	 m): +
+В радиусе 	Within 
+ м новых активных акторов нет (уже заморожено: 	 m no new active actors found (already frozen: 
+Разморожено акторов сцены: 	Unfrozen stage actors: 
+Замороженных акторов сцены нет	No frozen stage actors
+Повёрнуто к камере слаймов: 	Turned slimes toward camera: 
+ м)	 m)
+ м слаймов для позирования не найдено	 m no slimes found to pose
+Успокоено слаймов: 	Calmed slimes: 
+ (снята дикость: 	 (cleared feral: 
+ м слаймов не найдено	 m no slimes found
+Кооп: точечная очистка акторов не синхронизируется и доступна только в одиночной игре.	Co-op: targeted actor cleanup does not sync and is single-player only.
+Удалено 	Removed 
+ м): 	 m): 
+ м подходящих целей (	 m no matching targets (
+) не найдено	) found
+Варров	Tarrs
+свободных плортов	loose plorts
+свободной еды	loose food
+диких куриц	loose chickens
+Свет: 	Lighting: 
+ · время зафиксировано	 · clock locked
+Ход времени восстановлен	World clock resumed
+Камера-закладки · 	Camera poses · 
+Название ракурса…	Pose name…
+Сохранить ракурс	Save pose
+Восстанавливать FOV: ВКЛ	Restore FOV: ON
+Восстанавливать FOV: ВЫКЛ	Restore FOV: OFF
+Перейти	Go
+ · Полёт	 · Flight
+Пока нет сохранённых ракурсов. Введите название и нажмите «Сохранить ракурс» — сохранятся позиция, углы камеры и FOV.	No saved camera poses yet. Enter a name and click «Save pose» to store exact position, camera angles and FOV.
+Закладки камеры хранятся отдельно для каждого сейва	Camera poses are stored separately per save
+Закладок камеры: 	Camera poses: 
+Файл закладок камеры слишком велик.	Camera poses file is too large.
+Файл закладок камеры не принят: 	Camera poses file rejected: 
+Закладки камеры недоступны во время смены мира или ошибки файла.	Camera poses are unavailable during world changes or file errors.
+Игрок или камера ещё не готовы.	Player or camera is not ready yet.
+Невалидные координаты игрока.	Invalid player coordinates.
+Кадр 	Shot 
+Лимит — 	Limit is 
+ закладок камеры. Удалите лишнюю.	 camera poses. Delete one first.
+Сохранена закладка камеры «	Saved camera pose «
+Закладка камеры не найдена.	Camera pose not found.
+Обновлён ракурс «	Updated pose «
+Удалена закладка «	Deleted pose «
+Игровая зона «	Game zone «
+» не найдена.	» not found.
+Игрок ещё не готов к переходу.	Player is not ready to transit yet.
+Применён ракурс «	Applied pose «
+Переход к ракурсу «	Moving to pose «
+Пресеты вакпака · 	Vacpack loadouts · 
+Название пресета…	Preset name…
+Сохранить текущий	Save current
+Пополнить все	Top up all
+Очистить…	Clear…
+Применить…	Apply…
+Сохранённых пресетов нет. Заполните нужные слоты вакпака и нажмите «Сохранить текущий».	No saved loadouts yet. Fill your vacpack slots and click «Save current».
+Пресеты вакпака готовы	Vacpack loadouts ready
+Пресеты вакпака: 	Vacpack loadouts: 
+Файл пресетов вакпака слишком велик.	Vacpack loadouts file is too large.
+Файл пресетов вакпака не принят: 	Vacpack loadouts file rejected: 
+Файл пресетов повреждён; перезапись заблокирована.	Loadouts file is corrupted; overwriting is blocked.
+ пресетов вакпака. Удалите лишний.	 vacpack loadouts. Delete one first.
+Вакпак пуст — положите предметы хотя бы в один слот.	Vacpack is empty — place items in at least one slot first.
+Набор 	Loadout 
+Сохранён пресет вакпака «	Saved vacpack loadout «
+» (слотов: 	» (slots: 
+Удалён пресет вакпака «	Deleted vacpack loadout «
+Пресет вакпака не найден.	Vacpack loadout not found.
+Применить пресет вакпака?	Apply vacpack loadout?
+Слоты вакпака будут заменены содержимым пресета «	Your vacpack slots will be replaced with loadout «
+ заполненных слотов). Изменение сохранится игрой.	 filled slots). The change will be saved by the game.
+Мир не готов к изменению инвентаря.	World is not ready for inventory changes.
+Слот не принял ресурс.	Slot did not accept the resource.
+Пресет «	Loadout «
+»: заполнено слотов 	»: filled slots 
+Пополнено непустых слотов: 	Topped up non-empty slots: 
+Все непустые слоты уже заполнены	All non-empty slots are already full
+Очистить весь вакпак?	Clear entire vacpack?
+Содержимое всех открытых слотов вакпака будет удалено. Изменение сохранится игрой.	All unlocked vacpack slots will be cleared. The change will be saved by the game.
+Очищено слотов вакпака: 	Cleared vacpack slots: 
+Вакпак уже пуст	Vacpack is already empty
+Файл закладок камеры пуст или превышает допустимый размер.	Camera poses file is empty or exceeds the size limit.
+Файл закладок камеры не содержит данных.	Camera poses file contains no data.
+Неподдерживаемая версия файла закладок камеры.	Unsupported camera poses file version.
+Файл закладок камеры принадлежит другому сейву.	Camera poses file belongs to another save.
+Превышен лимит закладок камеры.	Camera pose limit exceeded.
+Некорректный или дублирующийся ID закладки камеры.	Invalid or duplicate camera pose ID.
+Некорректное название закладки камеры.	Invalid camera pose name.
+Некорректная зона закладки камеры.	Invalid camera pose zone.
+Некорректные координаты закладки камеры.	Invalid camera pose coordinates.
+Некорректные углы или FOV закладки камеры.	Invalid camera pose angles or FOV.
+Файл пресетов вакпака пуст или превышает допустимый размер.	Vacpack loadouts file is empty or exceeds the size limit.
+Файл пресетов вакпака не содержит данных.	Vacpack loadouts file contains no data.
+Неподдерживаемая версия файла пресетов вакпака.	Unsupported vacpack loadouts file version.
+Превышен лимит пресетов вакпака.	Vacpack loadout limit exceeded.
+Некорректный или дублирующийся ID пресета вакпака.	Invalid or duplicate vacpack loadout ID.
+Некорректное название пресета вакпака.	Invalid vacpack loadout name.
+Слишком много слотов в пресете вакпака.	Too many slots in vacpack loadout.
+Некорректный индекс слота в пресете вакпака.	Invalid slot index in vacpack loadout.
+Некорректный ID ресурса в пресете вакпака.	Invalid resource ID in vacpack loadout.
+Некорректное количество ресурса в пресете вакпака.	Invalid resource count in vacpack loadout.
+ не найдено	 found
+ новых активных акторов нет (уже заморожено: 	 no new active actors found (already frozen: 
+ подходящих целей (	 no matching targets (
+ слаймов для позирования не найдено	 no slimes found to pose
+ слаймов не найдено	 no slimes found
+ · свободных плортов	 · loose plorts
+Укажите путь к папке для скриншотов.	Enter a folder path for screenshots.
+Путь к папке слишком длинный (макс. 240 символов).	Folder path is too long (max 240 characters).
+Путь содержит недопустимые символы.	Path contains invalid characters.
+Укажите полный путь к папке (например, C:\Users\...).	Enter a full folder path (e.g., C:\Users\...).
+Путь не должен содержать «..».	Path must not contain '..'.
+Некорректный путь к папке.	Invalid folder path.
+Обычный поворот камеры	Standard camera look
+Плавный поворот камеры: ВКЛ	Smooth camera look: ON
+Плавный поворот камеры: ВЫКЛ	Smooth camera look: OFF
+Автоповорот камеры: ВКЛ	Camera auto-pan: ON
+Автоповорот камеры: ВЫКЛ	Camera auto-pan: OFF
+Плавная камера (	Smooth camera (
+%) · автоповорот 	%) · auto-pan 
+°/с	°/s
+Плавная камера активна · инерция 	Smooth camera active · inertia 
+Автоповорот активен · 	Auto-pan active · 
+Готов к съёмке чистого PNG	Ready to capture a clean PNG
+Не удалось создать папку: 	Failed to create folder: 
+Папка скриншотов сохранена	Screenshot folder saved
+Папка скриншотов: 	Screenshot folder: 
+Буфер обмена пуст.	Clipboard is empty.
+Окно выбора папки уже открыто.	Folder picker dialog is already open.
+Не удалось запустить диалог выбора папки.	Failed to open folder picker dialog.
+Открыто окно выбора папки…	Folder picker opened…
+Не удалось открыть папку: 	Failed to open folder: 
+Клавиша F9 сейчас занята меню.	F9 is currently bound to the menu.
+Клавиша скриншота: 	Screenshot key: 
+Клавиша скриншота снята	Screenshot key cleared
+Клавиша скриншота не изменена	Screenshot key unchanged
+Скриншот уже сохраняется…	Screenshot is already saving…
+Нет доступа к папке: 	Cannot access folder: 
+Скрытие HUD и съёмка…	Hiding HUD and capturing…
+Выбор папки отменён	Folder selection cancelled
+Ошибка скриншота: 	Screenshot error: 
+Сохранение PNG…	Saving PNG…
+Скриншот не завершился вовремя — проверьте папку	Screenshot timed out — check folder permissions
+Скриншот: 	Screenshot: 
+FOV и запись	FOV & Capture
+Плавная камера	Smooth Camera
+Скриншоты	Screenshots
+Скриншоты…	Screenshots…
+1× Натив	1× Native
+Изображения	Pictures
+Рабочий стол	Desktop
+Видео	Videos
+Папка мода	Mod Folder
+Лёгкая	Light
+Кино	Cinema
+Шёлк	Silky
+Плавный поворот камеры	Smooth Camera Rotation
+Плавный поворот: ВКЛ	Smooth Look: ON
+Плавный поворот: ВЫКЛ	Smooth Look: OFF
+Инерция · 	Inertia · 
+Отклик затухания · 	Damping time · 
+Активно пешком и в полёте	Active on foot and in flight
+Мгновенный стандартный обзор	Instant vanilla look response
+Сглаживает вращение камеры с кинематографичной инерцией без рывков. Не мешает меню и карте; при выключении сразу возвращает обычный обзор.	Smooths camera rotation with cinema inertia and zero jitter. Pauses in menus/map and restores instant vanilla look when off.
+Автоповорот для подсъёмов	B-Roll Auto-Pan
+Автоповорот	Auto-Pan
+Автоповорот: ВКЛ	Auto-Pan: ON
+Автоповорот: ВЫКЛ	Auto-Pan: OFF
+Горизонталь · 	Yaw pan · 
+Наклон · 	Pitch tilt · 
+Всегда выключен при загрузке сейва	Always starts OFF on save load
+Постоянная скорость панорамы в °/с. Клавиши для плавной камеры и автоповорота можно назначить во вкладке «Настройки».	Constant pan speed in °/s. Bind hotkeys for Smooth Camera and Auto-Pan in the Settings tab.
+Клавиши в Настройках →	Hotkeys in Settings →
+Чистый скриншот без HUD	Clean HUD-less Screenshot
+Сделать чистый скриншот	Take Clean Screenshot
+Скрывает интерфейс игры, вакпак и все оверлеи мода, ждёт чистые кадры и сохраняет PNG без потерь. Esc отменяет назначение клавиши.	Hides game HUD, Vacpack and all mod overlays, waits clean frames, and saves a lossless PNG. Press Esc to cancel key binding.
+Качество и поведение	Quality & Behavior
+Масштаб PNG	PNG Scale
+Скрывать HUD: ВКЛ	Hide HUD: ON
+Скрывать HUD: ВЫКЛ	Hide HUD: OFF
+Уведомление: ВКЛ	Toast notice: ON
+Уведомление: ВЫКЛ	Toast notice: OFF
+2× и 4× делают снимок в повышенном разрешении (4K/8K). Уведомление показывается только после сохранения PNG.	2× and 4× render supersampled screenshots (4K/8K). The toast appears only after the PNG finishes saving.
+Папка сохранения PNG	PNG Output Folder
+Снято за сеанс: 	Captured this session: 
+Путь к папке сохранения…	Output folder path…
+Применить	Apply
+Вставить	Paste
+Ожидание…	Waiting…
+Выбрать…	Browse…
+Открыть	Open
+Файлы сохраняются в формате SR2_ГГГГ-ММ-ДД_ЧЧ-мм-сс_NNN.png; папка создаётся автоматически.	Files are saved as SR2_YYYY-MM-DD_HH-mm-ss_NNN.png; the folder is created automatically.

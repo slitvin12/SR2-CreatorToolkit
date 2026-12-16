@@ -22,29 +22,31 @@ internal static class SettingsRegression
         }
 
         // Action key policy.
-        C(ActionHotkeyPolicy.Ids.Length==6&&ActionHotkeyPolicy.Ids.Distinct().Count()==6&&ActionHotkeyPolicy.Titles.Length==ActionHotkeyPolicy.Ids.Length&&
-          ActionHotkeyPolicy.Empty().All(k=>k==null)&&ActionHotkeyPolicy.Index(" GOD ")==1&&ActionHotkeyPolicy.Index("menu")<0,"six actions, unique ids, all unbound by default");
+        C(ActionHotkeyPolicy.Ids.Length==10&&ActionHotkeyPolicy.Ids.Distinct().Count()==10&&ActionHotkeyPolicy.Titles.Length==ActionHotkeyPolicy.Ids.Length&&
+          ActionHotkeyPolicy.Empty().All(k=>k==null)&&ActionHotkeyPolicy.Index(" GOD ")==1&&ActionHotkeyPolicy.Index("stage_freeze")==6&&ActionHotkeyPolicy.Index("plort_collect")==7&&ActionHotkeyPolicy.Index("smooth_cam")==8&&ActionHotkeyPolicy.Index("auto_pan")==9&&ActionHotkeyPolicy.Index("menu")<0,"ten actions, unique ids, all unbound by default");
         C(ActionHotkeyPolicy.Key("f5")=="F5"&&ActionHotkeyPolicy.Key(" numpad1 ")=="Numpad1"&&ActionHotkeyPolicy.Key("Escape")==null&&ActionHotkeyPolicy.Key("Space")==null&&
           ActionHotkeyPolicy.Key("")==null&&ActionHotkeyPolicy.Key(null)==null,"keys: canonical names, menu-forbidden keys rejected");
         var parsed=ActionHotkeyPolicy.Parse("# x\r\nflight=F5\r\ngod=f5\nenergy=Escape\nhud= numpad1 \nbogus=F6\nfps=\n# frame=F7\nframe\n");
-        C(parsed.Length==6&&parsed[0]=="F5"&&parsed[1]==null&&parsed[2]==null&&parsed[3]=="Numpad1"&&parsed[4]==null&&parsed[5]==null,
+        C(parsed.Length==10&&parsed[0]=="F5"&&parsed[1]==null&&parsed[2]==null&&parsed[3]=="Numpad1"&&parsed[4]==null&&parsed[5]==null&&parsed[6]==null&&parsed[7]==null&&parsed[8]==null&&parsed[9]==null,
           "parse: duplicates keep the first line, forbidden/unknown/empty lines ignored");
-        C(ActionHotkeyPolicy.Parse(null).Length==6&&ActionHotkeyPolicy.Parse("").All(k=>k==null),"parse: missing file means no keys");
-        var round=new[]{"F5",null,"PageDown",null,"Numpad3","K"};
+        C(ActionHotkeyPolicy.Parse(null).Length==10&&ActionHotkeyPolicy.Parse("").All(k=>k==null),"parse: missing file means no keys");
+        var round=new[]{"F5",null,"PageDown",null,"Numpad3","K","F9",null,"F8","F10"};
         C(ActionHotkeyPolicy.Parse(ActionHotkeyPolicy.Serialize(round)).SequenceEqual(round)&&ActionHotkeyPolicy.Serialize(null).Contains("flight=\n")&&
           ActionHotkeyPolicy.Serialize(new[]{"Escape"}).Contains("flight=\n"),"serialize: round trip, forbidden or short input writes empty lines");
         var keys=ActionHotkeyPolicy.Empty();
         C(ActionHotkeyPolicy.Assign(keys,0,"F5","Insert",out int m0)==null&&keys[0]=="F5"&&m0==-1,"assign: a free key");
         C(ActionHotkeyPolicy.Assign(keys,1,"f5","Insert",out int m1)==null&&keys[1]=="F5"&&keys[0]==null&&m1==0,"assign: a taken key moves and reports its previous owner");
         C(ActionHotkeyPolicy.Assign(keys,2,"insert","Insert",out int m2)!=null&&keys[2]==null&&m2==-1&&
-          ActionHotkeyPolicy.Assign(keys,2,"Space","Insert",out _)!=null&&ActionHotkeyPolicy.Assign(keys,6,"F6","Insert",out _)!=null&&
+          ActionHotkeyPolicy.Assign(keys,2,"Space","Insert",out _)!=null&&ActionHotkeyPolicy.Assign(keys,10,"F6","Insert",out _)!=null&&
           ActionHotkeyPolicy.Assign(null,0,"F6","Insert",out _)!=null&&ActionHotkeyPolicy.Assign(new string[2],0,"F6","Insert",out _)!=null,"assign: menu key, forbidden keys and bad actions refused");
         C(ActionHotkeyPolicy.Active("F5","Insert")&&!ActionHotkeyPolicy.Active("F5","F5")&&!ActionHotkeyPolicy.Active(null,"Insert")&&
           ActionHotkeyPolicy.Active("Insert","F5"),"active: the menu key always wins");
         C(ActionHotkeyPolicy.Display(null)=="—"&&ActionHotkeyPolicy.Display("Escape")=="—"&&ActionHotkeyPolicy.Display("PageUp")=="Page Up"&&
           ActionHotkeyPolicy.Display("Numpad3")=="Num 3","display");
-        C(new[]{"flight","hotkey god mode","hotkey infinite energy","info HUD","hide HUD","smooth zoom"}.All(MultiplayerPolicy.Known)&&
-          MultiplayerPolicy.Classify("hotkey god mode")==CoopKind.Cheat&&MultiplayerPolicy.Classify("hotkey infinite energy")==CoopKind.Cheat,
+        C(new[]{"flight","hotkey god mode","hotkey infinite energy","info HUD","hide HUD","smooth zoom","hotkey stage freeze","ranch collect plorts","hotkey smooth camera","hotkey auto pan"}.All(MultiplayerPolicy.Known)&&
+          MultiplayerPolicy.Classify("hotkey god mode")==CoopKind.Cheat&&MultiplayerPolicy.Classify("hotkey infinite energy")==CoopKind.Cheat&&
+          MultiplayerPolicy.Classify("hotkey stage freeze")==CoopKind.SoloOnly&&MultiplayerPolicy.Classify("ranch collect plorts")==CoopKind.HostWorld&&
+          MultiplayerPolicy.Classify("hotkey smooth camera")==CoopKind.Free&&MultiplayerPolicy.Classify("hotkey auto pan")==CoopKind.Free,
           "co-op: every queued hotkey label is known, god mode and energy are cheats");
 
         // Tab row: measured needs, spare width spread evenly.

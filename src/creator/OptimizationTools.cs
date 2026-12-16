@@ -25,12 +25,16 @@ internal sealed class OptimizationTools
     private readonly GeometryLodPolicy _geometry;
     private readonly M18RenderTools _maximum=new();
     internal M25RuntimeTools Runtime {get;}
+    internal FpsDeepEngine Deep {get;}
+    internal FpsUpscalerEngine Upscaler {get;}
     private M25ScalarLease<int> _benchmarkCap;
     internal bool BenchmarkCapActive=>_benchmarkCap?.Owned==true;
     internal void UncapBenchmark()
     {RequireReady();if(BenchmarkCapActive)return;_benchmarkCap=new M25ScalarLease<int>(()=>Application.targetFrameRate,v=>Application.targetFrameRate=v,-1);_benchmarkCap.Apply();UiRevision++;}
     internal void RestoreBenchmarkCap(){_benchmarkCap?.Restore();UiRevision++;}
     internal void ApplyRuntime(M25RuntimeRequest request){RequireReady();Runtime.Apply(request);UiRevision++;}
+    internal void ApplyDeep(FpsEngineRequest request){RequireReady();Deep.Apply(request);Upscaler.UpdateAdaptiveTier(Deep.AdaptiveTier);UiRevision++;if(Deep.Active)_app.Notify(Deep.Status);}
+    internal void ApplyUpscaler(FpsUpscalerRequest request){RequireReady();Upscaler.Apply(request,Deep.AdaptiveTier);UiRevision++;if(Upscaler.Active)_app.Notify(Upscaler.Status);}
     internal bool MaximumActive=>_maximum.Active;
     internal string MaximumStatus=>_maximum.Status;
     internal bool MaximumPresetActive=>_maximum.MaximumPreset;
@@ -38,7 +42,7 @@ internal sealed class OptimizationTools
     internal M19Effects SeenEffects=>_maximum.SeenEffects;
     internal void ApplyDetailed(M19GraphicsRequest request)
     {
-        RequireReady();Runtime.ReleaseDecor();_maximum.Restore();RestoreDistance();RestoreGeometry(false);
+        RequireReady();Deep.ReleaseAdaptiveLod();Runtime.ReleaseDecor();_maximum.Restore();RestoreDistance();RestoreGeometry(false);
         try{_maximum.Apply(request);UiRevision++;Status=MaximumStatus;_app.Notify(Status);}
         catch{_maximum.Restore();throw;}
     }
@@ -57,6 +61,7 @@ internal sealed class OptimizationTools
     private float _nextCensus;
     internal OptimizationRequest Current {get;private set;}=OptimizationRequest.Full;
     internal bool Active=>_snapshot||GeometryActive||DistanceActive||MaximumActive||Runtime.Active||BenchmarkCapActive;
+    internal bool AnyActive=>Active||Deep.Active||Upscaler.Active;
     internal int UiRevision {get;private set;}
     internal bool SmoothActive=>_snapshot&&Current.Smooth;
     internal bool RenderSupported=>OptimizationPolicy.NativeRenderScalingSupported;
@@ -86,7 +91,7 @@ internal sealed class OptimizationTools
     internal string Census {get;private set;}="Настройки не менялись";
     internal OptimizationTools(ToolkitMod app)
     {
-        _app=app;Runtime=new M25RuntimeTools(app);
+        _app=app;Runtime=new M25RuntimeTools(app);Deep=new FpsDeepEngine(app);Upscaler=new FpsUpscalerEngine(app);
         _geometry=new GeometryLodPolicy(()=>QualitySettings.lodBias,v=>QualitySettings.lodBias=v);
     }
     internal bool GeometryActive=>_geometry.Active;
@@ -99,6 +104,7 @@ internal sealed class OptimizationTools
     internal void ApplyGeometryLow()
     {
         RequireReady();
+        Deep.ReleaseAdaptiveLod();
         _geometry.ApplyLow();
         UiRevision++;
         _app.Notify(GeometryStatus);
@@ -143,6 +149,8 @@ internal sealed class OptimizationTools
             ApplyGeometryLow();
             ApplyDistanceLow();
             ApplyRuntime(M25RuntimeRequest.Balanced);
+            Deep.Apply(FpsEngineRequest.Balanced with{AdaptiveTargetFps=Deep.Request.AdaptiveTargetFps});
+            Upscaler.Apply(FpsUpscalerRequest.BalancedPasses with{Backend=Upscaler.Request.Backend,Preset=Upscaler.Request.Preset,CustomScalePercent=Upscaler.Request.CustomScalePercent,SharpnessPercent=Upscaler.Request.SharpnessPercent,FgCleanFrames=Upscaler.Request.FgCleanFrames,AdaptiveDrs=Upscaler.Request.AdaptiveDrs},Deep.AdaptiveTier);
             Status="Картофельный режим включён · текстуры, LOD, загрузка и доступные частицы";
             if(!MipSupported)Status="Картофельный режим · LOD и загрузка; текстуры сохранены ради UI";
             _app.Notify(Status);
@@ -152,7 +160,7 @@ internal sealed class OptimizationTools
     internal void ApplyMaximum()
     {
         RequireReady();
-        try{ApplyPotato();_maximum.Apply();ApplyRuntime(M25RuntimeRequest.Maximum);Apply(Current with{ParticleMax=128});UiRevision++;Status=MaximumStatus;_app.Notify(Status);}
+        try{ApplyPotato();_maximum.Apply();ApplyRuntime(M25RuntimeRequest.Maximum);Apply(Current with{ParticleMax=128});Deep.Apply(FpsEngineRequest.Maximum with{AdaptiveTargetFps=Deep.Request.AdaptiveTargetFps});Upscaler.Apply(FpsUpscalerRequest.MaximumPasses with{Backend=Upscaler.Request.Backend,Preset=Upscaler.Request.Preset,CustomScalePercent=Upscaler.Request.CustomScalePercent,SharpnessPercent=Upscaler.Request.SharpnessPercent},Deep.AdaptiveTier);UiRevision++;Status=MaximumStatus;_app.Notify(Status);}
         catch{Restore(false);throw;}
     }
     internal void Apply(OptimizationRequest request)
@@ -337,8 +345,10 @@ internal sealed class OptimizationTools
     internal void Tick()
     {
         if(ModInterop.SlimeFpsPresent)return; // SlimeFPS owns the graphics leases and runtime FPS.
-        if(!Active||!_app.Ready)return;
-        _maximum.Tick();Runtime.Tick();
+        FpsTelemetry.Tick();
+        if(_app.Ready)Upscaler.EnsureProbed();
+        if((!Active&&!Deep.Active&&!Upscaler.Active)||!_app.Ready)return;
+        _maximum.Tick();Runtime.Tick();Deep.Tick();Upscaler.UpdateAdaptiveTier(Deep.AdaptiveTier);Upscaler.Tick();
         if(Time.unscaledTime<_nextCensus)return;
         _nextCensus=Time.unscaledTime+2f;
         if(!MaximumActive)_geometry.Observe(); // Read-only; never fights external quality edits.
@@ -422,6 +432,20 @@ internal sealed class OptimizationTools
     internal void Reset()=>Restore(false);
     internal void Restore(bool notify=true)
     {
+        bool upscalerWas=Upscaler.Active;
+        if(upscalerWas)
+        {
+            UiRevision++;
+            try{Upscaler.Restore();if(notify&&!Active&&!Deep.Active)_app.Notify(Upscaler.Status);}
+            catch(Exception e){_app.Fail("optimization restore upscaler",e);}
+        }
+        bool deepWas=Deep.Active;
+        if(deepWas)
+        {
+            UiRevision++;
+            try{Deep.Restore();if(notify&&!Active)_app.Notify(Deep.Status);}
+            catch(Exception e){_app.Fail("optimization restore deep",e);}
+        }
         if(!_snapshot&&!GeometryActive&&!DistanceActive&&!MaximumActive&&!Runtime.Active&&!BenchmarkCapActive)return;
         UiRevision++;
         var errors=new List<string>();
@@ -476,5 +500,5 @@ internal sealed class OptimizationTools
         "\nOptimizationUiTextureRoots: "+UiTextureRoots+"\nOptimizationCameraSnapshots: "+CameraSnapshots+
         "\nOptimizationParticleSnapshots: "+ParticleSnapshots+"\nOptimizationFoliageManagers: "+FoliageManagers+
         "\nOptimizationFoliageDraws: "+FoliageDraws+"\nOptimizationDiscoveryScans: "+DiscoveryScans+
-        "\nOptimizationRestoreConflicts: "+LastRestoreConflicts+"\n"+GeometryDiagnostics()+"\n"+MaximumDiagnostics()+"\n"+Runtime.Diagnostics();
+        "\nOptimizationRestoreConflicts: "+LastRestoreConflicts+"\n"+GeometryDiagnostics()+"\n"+MaximumDiagnostics()+"\n"+Runtime.Diagnostics()+Deep.Diagnostics()+Upscaler.Diagnostics();
 }

@@ -10,8 +10,8 @@ namespace CreatorToolkit;
 internal static class ActionHotkeyPolicy
 {
     internal const string FileName="hotkeys.cfg";
-    internal static readonly string[] Ids={"flight","god","energy","hud","fps","frame"};
-    internal static readonly string[] Titles={"Полёт / NoClip","Бессмертие","Бесконечная энергия","Инфо-HUD","Счётчик FPS","Чистый кадр"};
+    internal static readonly string[] Ids={"flight","god","energy","hud","fps","frame","stage_freeze","plort_collect","smooth_cam","auto_pan"};
+    internal static readonly string[] Titles={"Полёт / NoClip","Бессмертие","Бесконечная энергия","Инфо-HUD","Счётчик FPS","Чистый кадр","Заморозка сцены","Сбор плортов","Плавная камера","Автоповорот"};
     internal static int Count=>Ids.Length;
     internal static string[] Empty()=>new string[Ids.Length];
     internal static int Index(string id)=>Array.IndexOf(Ids,(id??"").Trim().ToLowerInvariant());

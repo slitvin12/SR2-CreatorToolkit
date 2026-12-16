@@ -65,6 +65,7 @@
     <Compile Include="..\CapturePolicy.cs" Link="CapturePolicy.cs" />
     <Compile Include="..\CoexistencePolicy.cs" Link="CoexistencePolicy.cs" />
     <Compile Include="..\ModInteropPolicy.cs" Link="ModInteropPolicy.cs" />
+    <Compile Include="..\CreatorV010Policy.cs" Link="CreatorV010Policy.cs" />
   </ItemGroup>
   <!-- This repository uses an executable offline checker, not an adapter-based
        xUnit project. Make the exact dotnet test command execute it and propagate

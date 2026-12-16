@@ -425,7 +425,7 @@ internal sealed class PassiveFrameBenchmark
             b.Camera.X,b.Camera.Y,b.Camera.Z,b.FieldOfView,g.Width,g.Height,g.TargetFrameRate,g.VSyncCount,
             g.Focused,g.RunInBackground,g.Mip,g.OptimizationActive,g.RequestedMip,g.RenderPercent,g.FoliagePercent,
             g.ParticlePercent,g.Smooth,g.ActualRenderPercent,g.RenderWidth,g.RenderHeight,
-            g.FreezeTime,g.FreezeMobs,g.HiddenHud,g.CustomHud,g.Automation,g.TimeScale,g.GeometryLodBias){RuntimeGraphics=_app.Optimization.Runtime.Diagnostics()+"ParticleMax: "+_app.Optimization.Current.ParticleMax};
+            g.FreezeTime,g.FreezeMobs,g.HiddenHud,g.CustomHud,g.Automation,g.TimeScale,g.GeometryLodBias){RuntimeGraphics=_app.Optimization.Runtime.Diagnostics()+_app.Optimization.Deep.Diagnostics()+_app.Optimization.Upscaler.Diagnostics()+"ParticleMax: "+_app.Optimization.Current.ParticleMax};
     }
     private void Finish(string state,string reason)
     {

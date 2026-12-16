@@ -2178,3 +2178,300 @@ SOS и инфо-HUD — на сеанс · клавиши, FPS и графика
 Выберите метку в списке.\nИмя и цвет сохраняются сразу; удаление — с подтверждением.	Escolha um marcador na lista.\nNome e cor são salvos na hora; excluir pede confirmação.
 Standalone minimap & compass markers for Slime Rancher 2: terrain, radar, custom waypoints, corner/size/opacity/zoom settings. F7 opens settings (rebindable).\nОтдельная миникарта со всеми метками атласа, рельефом, маркером игрока и настройками навигации. Настройки — клавиша F7 по умолчанию, переназначается в окне настроек.	Minimapa e marcadores na bússola independentes para Slime Rancher 2: terreno, radar, marcadores próprios, ajustes de canto/tamanho/opacidade/zoom. F7 abre ajustes (reconfigurável).
 Standalone FPS optimizer & frame counter for Slime Rancher 2: presets, LOD/decor range, shadow & post-effect toggles, background FPS cap, smooth physics. F8 opens settings (rebindable).\nОтдельная оптимизация графики и счётчик FPS: пресеты, дальность декора и LOD, тени и постэффекты, лимит FPS в фоне и плавная физика. Настройки — клавиша F8 по умолчанию, переназначается в окне настроек.	Otimizador de FPS e contador de quadros independente para Slime Rancher 2: predefinições, alcance de LOD/decoração, sombras e pós-efeitos, limite de FPS em 2º plano e física suave. F8 abre ajustes (reconfigurável).
+Заморозка сцены	Congelar cena
+Фермерский помощник	Assistente da fazenda
+Пресеты вакпака…	Predefinições vacpack…
+Пополнить все слоты	Completar todos os slots
+Очистить вакпак…	Limpar vacpack…
+Режиссёр сцены…	Diretor de cena…
+Камера-закладки…	Poses de câmera…
+Загоны и автокорм	Currais e autoalimentação
+Логистика и сады	Logística e hortas
+Сбор свободных плортов	Coletor de plorts soltos
+Куда	Destino
+Преобразователь	Refinaria
+Плорт-маркет	Mercado de Plorts
+Силосы	Silos
+25 м	25 m
+50 м	50 m
+80 м	80 m
+120 м	120 m
+15 м	15 m
+30 м	30 m
+60 м	60 m
+100 м	100 m
+Пропускать плорты в загонах: ВКЛ	Ignorar currais: SIM
+Пропускать плорты в загонах: ВЫКЛ	Ignorar currais: NÃO
+Собрать плорты сейчас	Coletar plorts agora
+Умный курятник	Galinheiro inteligente
+Макс. кур	Máx. galinhas
+Макс. петухов	Máx. galos
+Удалять старых птиц: ВКЛ	Remover idosas: SIM
+Удалять старых птиц: ВЫКЛ	Remover idosas: NÃO
+Проредить сейчас	Controlar agora
+Авто-контроль: ВКЛ	Autocontrole: SIM
+Авто-контроль: ВЫКЛ	Autocontrole: NÃO
+Сады и мгновенное созревание	Hortas e maturação instantânea
+Поливает почву, доращивает всходы и делает плоды спелыми в прогруженных садах.	Rega o solo, faz brotar mudas e amadurece frutos nas hortas carregadas.
+Созреть все сады	Amadurecer hortas
+Продажа в Плорт-маркет начисляет реальные нью-баксы и обновляет табло цен.	Vender no Mercado de Plorts paga Newbucks reais e atualiza o painel.
+Сбор плортов готов	Coletor de plorts pronto
+Контроль курятников выключен	Controle de galinheiros desligado
+Сады готовы к созреванию	Hortas prontas para amadurecer
+Позиция игрока ещё не готова.	A posição do jogador ainda não está pronta.
+Нативный индекс предметов ещё не готов.	O índice nativo de itens ainda não está pronto.
+Кооп: сбор плортов доступен только хосту или в одиночной игре.	Coop: coleta de plorts disponível apenas para o host ou no modo solo.
+Кооп: контроль курятников доступен только хосту или в одиночной игре.	Coop: controle de galinheiros disponível apenas para o host ou no modo solo.
+Кооп: созревание садов доступно только хосту или в одиночной игре.	Coop: maturação de hortas disponível apenas para o host ou no modo solo.
+Подходящих свободных плортов в радиусе 	Nenhum plort solto elegível em 
+ м не найдено	 m
+Преобразователь: передано плортов 	Refinaria: plorts depositados 
+Преобразователь полон или плорты не подходят (найдено 	A refinaria está cheia ou os plorts não servem (encontrados 
+Плорт-маркет недоступен в текущей сцене.	O Mercado de Plorts não está disponível nesta cena.
+Плорт-маркет временно закрыт — плорты не тронуты	Mercado de Plorts fechado temporariamente — plorts intactos
+Плорт-маркет: продано 	Mercado de Plorts: vendidos 
+ нью-баксов	 Newbucks
+На рынке не удалось продать найденные плорты (	Não foi possível vender os plorts encontrados (
+Активные силосы ранчо не найдены — плорты не тронуты	Nenhum silo ativo encontrado — plorts intactos
+Силосы: сложено плортов 	Silos: plorts armazenados 
+ · нет места для 	 · sem espaço para 
+В силосах нет подходящих свободных слотов (найдено 	Sem slots livres compatíveis nos silos (encontrados 
+Включить авто-контроль курятников?	Ativar autocontrole de galinheiros?
+Каждые 5 секунд прогруженные курятники ранчо будут автоматически прореживаться до заданных лимитов (	A cada 5 segundos os galinheiros carregados serão reduzidos aos limites (
+ кур / 	 galinhas / 
+ петухов	 galos
+, старые удаляются	, idosas removidas
+). Лишние птицы удаляются без возврата. При смене мира функция выключается.	). Aves excedentes são removidas permanentemente. Desliga ao trocar de mundo.
+Авто-контроль курятников: ВКЛ	Autocontrole de galinheiros: SIM
+Авто-контроль курятников включён.	Autocontrole de galinheiros ativado.
+Авто-контроль курятников остановлен: 	Autocontrole de galinheiros parado: 
+Прогруженных курятников не найдено	Nenhum galinheiro carregado encontrado
+Курятников: 	Galinheiros: 
+ · убрано лишних птиц: 	 · aves removidas: 
+ (всего 	 (total 
+Реестр садов или время недоступны.	Registro de hortas ou relógio indisponível.
+Прогруженных засаженных садов не найдено	Nenhuma horta plantada carregada encontrada
+Садов: 	Hortas: 
+ · созрело плодов: 	 · frutos maduros: 
+ · новых всходов: 	 · novos brotos: 
+Режиссёр сцены · актёры, очистка и свет	Diretor de cena · atores, limpeza e luz
+Радиус сцены	Raio da cena
+Заморожено акторов: 	Atores congelados: 
+Актёры и позирование	Atores e poses
+Заморозить рядом	Congelar perto
+Разморозить всех	Descongelar tudo
+Повернуть к камере	Virar para câmera
+Успокоить слаймов	Acalmar slimes
+Заморозка останавливает ИИ и физику только в выбранном радиусе. «Успокоить» обнуляет голод, страх, злость и снимает дикость.	Congelar pausa IA e física apenas no raio escolhido. «Acalmar» zera fome, medo, agitação e remove estado selvagem.
+Точечная очистка	Limpeza direcionada
+Удалить Варров	Remover Breus
+Свободные плорты	Plorts soltos
+Лишняя еда	Comida solta
+Дикие курицы	Galinhas soltas
+Слаймы в загонах, птицы в курятниках и плоды на ветках защищены. Варры удаляются везде в радиусе.	Slimes em currais, aves em galinheiros e frutos nos galhos ficam protegidos. Breus são removidos em todo o raio.
+Свет и фиксация времени	Iluminação e trava de hora
+Очищать погоду: ВКЛ	Limpar clima: SIM
+Очищать погоду: ВЫКЛ	Limpar clima: NÃO
+Снять паузу времени	Destravar relógio
+Золотой час · 06:30	Hora dourada · 06:30
+Ясный полдень · 12:00	Meio-dia claro · 12:00
+Тёплый закат · 17:45	Pôr do sol · 17:45
+Звёздная ночь · 23:00	Noite estrelada · 23:00
+Устанавливает точный час, замораживает время и по выбору очищает погоду в один клик.	Define a hora exata, trava o relógio e limpa o clima opcionalmente em um clique.
+Режиссёр сцены готов	Diretor de cena pronto
+Нативный индекс акторов ещё не готов.	O índice nativo de atores ainda não está pronto.
+Нативный индекс слаймов ещё не готов.	O índice nativo de slimes ainda não está pronto.
+Заморожено рядом (	Congelados perto (
+ м): +	 m): +
+В радиусе 	Em um raio de 
+ м новых активных акторов нет (уже заморожено: 	 m sem novos atores ativos (já congelados: 
+Разморожено акторов сцены: 	Atores descongelados: 
+Замороженных акторов сцены нет	Nenhum ator congelado
+Повёрнуто к камере слаймов: 	Slimes virados para a câmera: 
+ м)	 m)
+ м слаймов для позирования не найдено	 m nenhum slime encontrado para posar
+Успокоено слаймов: 	Slimes acalmados: 
+ (снята дикость: 	 (selvagens acalmados: 
+ м слаймов не найдено	 m nenhum slime encontrado
+Кооп: точечная очистка акторов не синхронизируется и доступна только в одиночной игре.	Coop: a limpeza direcionada não sincroniza e funciona apenas no modo solo.
+Удалено 	Removidos 
+ м): 	 m): 
+ м подходящих целей (	 m sem alvos correspondentes (
+) не найдено	) encontrados
+Варров	Breus
+свободных плортов	plorts soltos
+свободной еды	comida solta
+диких куриц	galinhas soltas
+Свет: 	Luz: 
+ · время зафиксировано	 · relógio travado
+Ход времени восстановлен	Relógio do mundo retomado
+Камера-закладки · 	Poses de câmera · 
+Название ракурса…	Nome da pose…
+Сохранить ракурс	Salvar pose
+Восстанавливать FOV: ВКЛ	Restaurar FOV: SIM
+Восстанавливать FOV: ВЫКЛ	Restaurar FOV: NÃO
+Перейти	Ir
+ · Полёт	 · Voo
+Пока нет сохранённых ракурсов. Введите название и нажмите «Сохранить ракурс» — сохранятся позиция, углы камеры и FOV.	Nenhuma pose salva ainda. Digite um nome e clique em «Salvar pose» para gravar posição, ângulos e FOV.
+Закладки камеры хранятся отдельно для каждого сейва	Poses de câmera são salvas separadamente por save
+Закладок камеры: 	Poses de câmera: 
+Файл закладок камеры слишком велик.	O arquivo de poses de câmera é grande demais.
+Файл закладок камеры не принят: 	Arquivo de poses rejeitado: 
+Закладки камеры недоступны во время смены мира или ошибки файла.	Poses de câmera indisponíveis durante troca de mundo ou erro de arquivo.
+Игрок или камера ещё не готовы.	Jogador ou câmera ainda não prontos.
+Невалидные координаты игрока.	Coordenadas do jogador inválidas.
+Кадр 	Cena 
+Лимит — 	Limite de 
+ закладок камеры. Удалите лишнюю.	 poses de câmera. Exclua uma primeiro.
+Сохранена закладка камеры «	Pose de câmera salva «
+Закладка камеры не найдена.	Pose de câmera não encontrada.
+Обновлён ракурс «	Pose atualizada «
+Удалена закладка «	Pose excluída «
+Игровая зона «	Zona do jogo «
+» не найдена.	» não encontrada.
+Игрок ещё не готов к переходу.	Jogador ainda não está pronto para teleporte.
+Применён ракурс «	Pose aplicada «
+Переход к ракурсу «	Indo para a pose «
+Пресеты вакпака · 	Predefinições vacpack · 
+Название пресета…	Nome da predefinição…
+Сохранить текущий	Salvar atual
+Пополнить все	Completar tudo
+Очистить…	Limpar…
+Применить…	Aplicar…
+Сохранённых пресетов нет. Заполните нужные слоты вакпака и нажмите «Сохранить текущий».	Nenhuma predefinição salva. Preencha os slots do vacpack e clique em «Salvar atual».
+Пресеты вакпака готовы	Predefinições vacpack prontas
+Пресеты вакпака: 	Predefinições vacpack: 
+Файл пресетов вакпака слишком велик.	O arquivo de predefinições do vacpack é grande demais.
+Файл пресетов вакпака не принят: 	Arquivo de predefinições rejeitado: 
+Файл пресетов повреждён; перезапись заблокирована.	Arquivo de predefinições corrompido; gravação bloqueada.
+ пресетов вакпака. Удалите лишний.	 predefinições vacpack. Exclua uma primeiro.
+Вакпак пуст — положите предметы хотя бы в один слот.	O vacpack está vazio — coloque itens em pelo menos um slot.
+Набор 	Conjunto 
+Сохранён пресет вакпака «	Predefinição vacpack salva «
+» (слотов: 	» (slots: 
+Удалён пресет вакпака «	Predefinição vacpack excluída «
+Пресет вакпака не найден.	Predefinição vacpack não encontrada.
+Применить пресет вакпака?	Aplicar predefinição de vacpack?
+Слоты вакпака будут заменены содержимым пресета «	Os slots do vacpack serão substituídos pela predefinição «
+ заполненных слотов). Изменение сохранится игрой.	 slots preenchidos). A alteração será salva pelo jogo.
+Мир не готов к изменению инвентаря.	Mundo não está pronto para alterar o inventário.
+Слот не принял ресурс.	O slot não aceitou o recurso.
+Пресет «	Predefinição «
+»: заполнено слотов 	»: slots preenchidos 
+Пополнено непустых слотов: 	Slots preenchidos completados: 
+Все непустые слоты уже заполнены	Todos os slots ocupados já estão cheios
+Очистить весь вакпак?	Limpar todo o vacpack?
+Содержимое всех открытых слотов вакпака будет удалено. Изменение сохранится игрой.	Todos os slots desbloqueados do vacpack serão esvaziados. A alteração será salva pelo jogo.
+Очищено слотов вакпака: 	Slots esvaziados: 
+Вакпак уже пуст	O vacpack já está vazio
+Файл закладок камеры пуст или превышает допустимый размер.	O arquivo de poses está vazio ou excede o limite.
+Файл закладок камеры не содержит данных.	O arquivo de poses não contém dados.
+Неподдерживаемая версия файла закладок камеры.	Versão não suportada do arquivo de poses.
+Файл закладок камеры принадлежит другому сейву.	O arquivo de poses pertence a outro save.
+Превышен лимит закладок камеры.	Limite de poses de câmera excedido.
+Некорректный или дублирующийся ID закладки камеры.	ID de pose inválido ou duplicado.
+Некорректное название закладки камеры.	Nome de pose inválido.
+Некорректная зона закладки камеры.	Zona de pose inválida.
+Некорректные координаты закладки камеры.	Coordenadas de pose inválidas.
+Некорректные углы или FOV закладки камеры.	Ângulos ou FOV de pose inválidos.
+Файл пресетов вакпака пуст или превышает допустимый размер.	O arquivo de predefinições está vazio ou excede o limite.
+Файл пресетов вакпака не содержит данных.	O arquivo de predefinições não contém dados.
+Неподдерживаемая версия файла пресетов вакпака.	Versão não suportada do arquivo de predefinições.
+Превышен лимит пресетов вакпака.	Limite de predefinições excedido.
+Некорректный или дублирующийся ID пресета вакпака.	ID de predefinição inválido ou duplicado.
+Некорректное название пресета вакпака.	Nome de predefinição inválido.
+Слишком много слотов в пресете вакпака.	Slots demais na predefinição.
+Некорректный индекс слота в пресете вакпака.	Índice de slot inválido na predefinição.
+Некорректный ID ресурса в пресете вакпака.	ID de recurso inválido na predefinição.
+Некорректное количество ресурса в пресете вакпака.	Quantidade de recurso inválida na predefinição.
+ не найдено	 encontrados
+ новых активных акторов нет (уже заморожено: 	 sem novos atores ativos (já congelados: 
+ подходящих целей (	 sem alvos correspondentes (
+ слаймов для позирования не найдено	 nenhum slime encontrado para posar
+ слаймов не найдено	 nenhum slime encontrado
+ · свободных плортов	 · plorts soltos
+Укажите путь к папке для скриншотов.	Informe o caminho da pasta para capturas.
+Путь к папке слишком длинный (макс. 240 символов).	O caminho da pasta é longo demais (máx. 240 caracteres).
+Путь содержит недопустимые символы.	O caminho contém caracteres inválidos.
+Укажите полный путь к папке (например, C:\Users\...).	Informe o caminho completo da pasta (ex.: C:\Users\...).
+Путь не должен содержать «..».	O caminho não pode conter '..'.
+Некорректный путь к папке.	Caminho de pasta inválido.
+Обычный поворот камеры	Rotação padrão da câmera
+Плавный поворот камеры: ВКЛ	Câmera suave: LIG
+Плавный поворот камеры: ВЫКЛ	Câmera suave: DES
+Автоповорот камеры: ВКЛ	Panorâmica automática: LIG
+Автоповорот камеры: ВЫКЛ	Panorâmica automática: DES
+Плавная камера (	Câmera suave (
+%) · автоповорот 	%) · pano auto 
+°/с	°/s
+Плавная камера активна · инерция 	Câmera suave ativa · inércia 
+Автоповорот активен · 	Panorâmica ativa · 
+Готов к съёмке чистого PNG	Pronto para capturar PNG limpo
+Не удалось создать папку: 	Falha ao criar a pasta: 
+Папка скриншотов сохранена	Pasta de capturas salva
+Папка скриншотов: 	Pasta de capturas: 
+Буфер обмена пуст.	A área de transferência está vazia.
+Окно выбора папки уже открыто.	O seletor de pasta já está aberto.
+Не удалось запустить диалог выбора папки.	Não foi possível abrir o seletor de pasta.
+Открыто окно выбора папки…	Seletor de pasta aberto…
+Не удалось открыть папку: 	Falha ao abrir a pasta: 
+Клавиша F9 сейчас занята меню.	F9 está em uso pelo menu.
+Клавиша скриншота: 	Tecla de captura: 
+Клавиша скриншота снята	Tecla de captura removida
+Клавиша скриншота не изменена	Tecla de captura mantida
+Скриншот уже сохраняется…	A captura já está sendo salva…
+Нет доступа к папке: 	Sem acesso à pasta: 
+Скрытие HUD и съёмка…	Ocultando HUD e capturando…
+Выбор папки отменён	Seleção de pasta cancelada
+Ошибка скриншота: 	Erro na captura: 
+Сохранение PNG…	Salvando PNG…
+Скриншот не завершился вовремя — проверьте папку	Tempo esgotado — verifique as permissões da pasta
+Скриншот: 	Captura: 
+FOV и запись	FOV e captura
+Плавная камера	Câmera suave
+Скриншоты	Capturas
+Скриншоты…	Capturas…
+1× Натив	1× Nativo
+Изображения	Imagens
+Рабочий стол	Área de trabalho
+Видео	Vídeos
+Папка мода	Pasta do mod
+Лёгкая	Leve
+Кино	Cinema
+Шёлк	Sedoso
+Плавный поворот камеры	Rotação suave da câmera
+Плавный поворот: ВКЛ	Giro suave: LIG
+Плавный поворот: ВЫКЛ	Giro suave: DES
+Инерция · 	Inércia · 
+Отклик затухания · 	Amortecimento · 
+Активно пешком и в полёте	Ativo a pé e voando
+Мгновенный стандартный обзор	Resposta padrão instantânea
+Сглаживает вращение камеры с кинематографичной инерцией без рывков. Не мешает меню и карте; при выключении сразу возвращает обычный обзор.	Suaviza a rotação da câmera com inércia cinematográfica sem trepidação. Pausa nos menus e restaura o controle normal ao desligar.
+Автоповорот для подсъёмов	Panorâmica automática
+Автоповорот	Panorâmica
+Автоповорот: ВКЛ	Panorâmica: LIG
+Автоповорот: ВЫКЛ	Panorâmica: DES
+Горизонталь · 	Horizontal · 
+Наклон · 	Inclinação · 
+Всегда выключен при загрузке сейва	Sempre desligado ao carregar
+Постоянная скорость панорамы в °/с. Клавиши для плавной камеры и автоповорота можно назначить во вкладке «Настройки».	Velocidade constante em °/s. Defina atalhos para Câmera suave e Panorâmica na aba Configurações.
+Клавиши в Настройках →	Atalhos em Configurações →
+Чистый скриншот без HUD	Captura limpa sem HUD
+Сделать чистый скриншот	Tirar captura limpa
+Скрывает интерфейс игры, вакпак и все оверлеи мода, ждёт чистые кадры и сохраняет PNG без потерь. Esc отменяет назначение клавиши.	Oculta o HUD, o vacpack e todos os overlays do mod, aguarda quadros limpos e salva PNG sem perdas. Esc cancela a tecla.
+Качество и поведение	Qualidade e comportamento
+Масштаб PNG	Escala PNG
+Скрывать HUD: ВКЛ	Ocultar HUD: LIG
+Скрывать HUD: ВЫКЛ	Ocultar HUD: DES
+Уведомление: ВКЛ	Aviso: LIG
+Уведомление: ВЫКЛ	Aviso: DES
+2× и 4× делают снимок в повышенном разрешении (4K/8K). Уведомление показывается только после сохранения PNG.	2× e 4× capturam em super-resolução (4K/8K). O aviso só aparece depois que o PNG termina de salvar.
+Папка сохранения PNG	Pasta de saída PNG
+Снято за сеанс: 	Capturas nesta sessão: 
+Путь к папке сохранения…	Caminho da pasta de saída…
+Применить	Aplicar
+Вставить	Colar
+Ожидание…	Aguardando…
+Выбрать…	Escolher…
+Открыть	Abrir
+Файлы сохраняются в формате SR2_ГГГГ-ММ-ДД_ЧЧ-мм-сс_NNN.png; папка создаётся автоматически.	Arquivos salvos como SR2_AAAA-MM-DD_HH-mm-ss_NNN.png; a pasta é criada automaticamente.

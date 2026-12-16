@@ -442,7 +442,7 @@ internal sealed class MultiplayerBridge
         "currency max" or "currency add" or "currency set" or "currency 100000" or "currency 10000" or "Уменьшить нью-баксы?" or "Обнулить нью-баксы?" => "currency",
         "teleport waypoint" or "map click teleport" or "custom map teleport" or "safe custom teleport" or "tracking teleport"
             or "m27 acceptance tracking teleport" or "teleport atlas marker" or "recall checkpoint"
-            or "safe native phenomenon travel" or "atlas return" or "return from atlas" => "teleport",
+            or "safe native phenomenon travel" or "atlas return" or "return from atlas" or "pose apply" => "teleport",
         "weather" or "clear weather" or "native weather" or "Дождаться твёрдой фазы Aurora?" => "weather",
         "set hour" or "set time" or "time +1" or "time +6" => "time",
         "Открыть дверь?" or "Открыть весь атлас?" or "Открыть всю Слаймопедию" or "Открыть карту и ноды"
@@ -453,7 +453,9 @@ internal sealed class MultiplayerBridge
             or "refinery selected +100 request" or "m26 acceptance refinery request"
             or "Включить автокормление загонов?" or "Включить фермерского помощника?"
             or "Накормить голодных слаймов вокруг?" or "Заполнить Преобразователь?"
-            or "Добавить ресурсы Преобразователя?" => "vitals",
+            or "Добавить ресурсы Преобразователя?" or "ranch collect plorts" or "ranch thin coops"
+            or "ranch ripen gardens" or "Включить авто-контроль курятников?" or "stage calm slimes"
+            or "vac topup all" or "Применить пресет вакпака?" or "Очистить весь вакпак?" => "vitals",
         "infinite builder" or "free placement" or "Заменить содержимое слота?" => "builder",
         "flight" or "hotkey god mode" or "hotkey infinite energy" or "explorer profile" or "tarr" => "player",
         _ when label != null && label.StartsWith("Разместить «", StringComparison.Ordinal) => "builder",
@@ -471,6 +473,9 @@ internal sealed class MultiplayerBridge
         "auto refill request" => _app.Convenience?.Refilling == true,
         "cinematic time rate" or "m26 acceptance time rate" => _app.CinematicRate?.Active == true,
         "cinematic time pin" => _app.CinematicRate?.Pinned == true,
+        "stage unfreeze" => CreatorStageTools.Instance?.FrozenCount > 0,
+        "stage unlock time" => _app.World?.FreezeTime == true,
+        "hotkey stage freeze" => CreatorStageTools.Instance?.FrozenCount > 0,
         _ => false,
     };
 
@@ -487,6 +492,7 @@ internal sealed class MultiplayerBridge
             if (world.DisableTarr && !MultiplayerPolicy.Allows(CoopKind.HostWorld, Role, ServerCheats)) { world.SetDisableTarr(false); off = true; }
         }
         if (_app.CinematicRate?.Active == true) { _app.CinematicRate.Reset(); off = true; }
+        if (CreatorStageTools.Instance?.FrozenCount > 0) { CreatorStageTools.Instance.UnfreezeAll(false); off = true; }
         if (!MultiplayerPolicy.PlayerCheats(Role, ServerCheats))
         {
             var p = _app.Player;
@@ -504,6 +510,7 @@ internal sealed class MultiplayerBridge
         {
             if (_app.AutoFeed?.Enabled == true) { _app.AutoFeed.Set(false); off = true; }
             if (_app.Farm?.Enabled == true && _app.Map?.Busy != true) { _app.Farm.SetModes(false, false); off = true; }
+            if (CreatorRanchTools.Instance?.AutoCoopCap == true) { CreatorRanchTools.Instance.SetAutoCoop(false); off = true; }
         }
         if (off)
             _app.Notify(MultiplayerPolicy.Deny(CoopKind.Cheat, Role, ServerCheats) ??

@@ -10,13 +10,13 @@ using MelonLoader.Utils;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[assembly: MelonInfo(typeof(CreatorToolkit.ToolkitMod), "Creator Toolkit", "0.9.3", "slitvin12", "https://github.com/slitvin12/SR2-CreatorToolkit")]
+[assembly: MelonInfo(typeof(CreatorToolkit.ToolkitMod), "Creator Toolkit", "0.10.0", "slitvin12", "https://github.com/slitvin12/SR2-CreatorToolkit")]
 [assembly: MelonGame("MonomiPark", "SlimeRancher2")]
-[assembly: AssemblyVersion("0.9.3.0")]
-[assembly: AssemblyFileVersion("0.9.3.0")]
+[assembly: AssemblyVersion("0.10.0.0")]
+[assembly: AssemblyFileVersion("0.10.0.0")]
 // Starlight mod menu (StarlightPackageManager): description, links and the embedded CreatorToolkit.icon.png.
-[assembly: AssemblyDescription("Creator & quality-of-life toolkit: player cheats, spawning, atlas with markers, minimap, camera tools, FPS counter and graphics optimization. Open the menu with Insert.\nНабор создателя: читы игрока, спавн, атлас и метки, миникарта, камера, счётчик FPS и оптимизация графики. Меню — клавиша Insert.")]
-[assembly: AssemblyMetadata("display_version", "0.9.3")]
+[assembly: AssemblyDescription("Creator & quality-of-life toolkit: player cheats, spawning, smart ranch logistics, scene staging & camera pose bookmarks, vacpack loadouts, atlas with markers, minimap, FPS counter and graphics optimization. Open the menu with Insert.\nНабор создателя: читы игрока, спавн, логистика ранчо и курятников, режиссёр сцены и камера-закладки, пресеты вакпака, атлас и метки, миникарта, счётчик FPS и оптимизация графики. Меню — клавиша Insert.")]
+[assembly: AssemblyMetadata("display_version", "0.10.0")]
 [assembly: AssemblyMetadata("source_code", "https://github.com/slitvin12/SR2-CreatorToolkit")]
 // SR2 Mod Manager: hooks shared with these mods were checked together (co-op via Ranching Together).
 [assembly: AssemblyMetadata("SR2ModManager.CompatibleWith", "SR2MP;Lycoreia;Starlight;InfiniteHealth")]
@@ -29,7 +29,7 @@ namespace CreatorToolkit;
 public sealed class ToolkitMod : MelonMod
 {
     internal static ToolkitMod I;
-    internal const string Version = "0.9.3";
+    internal const string Version = "0.10.0";
     internal readonly InputCapture Input = new();
     internal PlayerTools Player;
     internal MultiplayerBridge Coop; // Ranching Together (SR2MP) / Lycoreia co-op rules; inert without the mod.
@@ -176,6 +176,14 @@ public sealed class ToolkitMod : MelonMod
         SaveNames = new SaveNameTools(this);
         SaveNames.Load();
         IconExport = new GameIconExport(this);
+        CreatorRanchTools.Init(this);
+        CreatorStageTools.Init(this);
+        CreatorPoseTools.Init(this);
+        CreatorVacLoadoutTools.Init(this);
+        CreatorCameraRigTools.Init(this);
+        CreatorCameraRigTools.Instance.Load();
+        CreatorScreenshotTools.Init(this);
+        CreatorScreenshotTools.Instance.Load();
         _ui = new ToolkitUi(this);
         Tests = new SmokeTests(this);
         Audit = new FeatureSuite(this);
@@ -189,12 +197,14 @@ public sealed class ToolkitMod : MelonMod
             ("map unlock",Unlocks.Tick),("cinema",Cinema.Tick),("conveniences",Convenience.Tick),("actors",Actors.Tick),
             ("custom waypoints",Custom.Tick),("zone radar",Radar.Tick),("corral assistant",Farm.Tick),("slime care",Care.Tick),
             ("gadget placement",Gadgets.Tick),("native phenomena",Phenomena.Tick),("graphics optimization",Optimization.Tick),
-            ("corral autofeed",AutoFeed.Tick),("compass markers",Compass.Tick),("spawn placement",Placement.Tick)};
+            ("corral autofeed",AutoFeed.Tick),("compass markers",Compass.Tick),("spawn placement",Placement.Tick),
+            ("ranch logistics",()=>CreatorRanchTools.Instance?.Tick()),("scene director",()=>CreatorStageTools.Instance?.Tick()),
+            ("camera poses",()=>CreatorPoseTools.Instance?.Tick())};
         _alwaysTicks=new (string,Action)[]{("cinematic rate",CinematicRate.Tick),("navigation settings",Navigation.Tick),("atlas",Map.Tick),("minimap terrain",MiniMapTerrain.Tick),("selftest",Tests.Tick),("native atlas probe",MapProbe.Tick),
             ("native UI probe",UiProbe.Tick),("M15 slider probe",SliderProbe.Tick),("functional suite",Audit.Tick),("hook coexistence",HookCoexistence.Tick),("mod interop",ModInterop.Tick),("starlight bridge",StarlightBridge.Tick)};
-        _m30Ticks=new (string,Action)[]{("capture",Capture.Tick),("save names",SaveNames.Tick),("ui language",Loc.Tick),("icon export",IconExport.Tick)}; // every frame, main menu too
+        _m30Ticks=new (string,Action)[]{("capture",Capture.Tick),("save names",SaveNames.Tick),("ui language",Loc.Tick),("icon export",IconExport.Tick),("screenshots",()=>CreatorScreenshotTools.Instance?.Tick())}; // every frame, main menu too
         _lateTicks=new (string,Action)[]{("drone panel layout",DronePanels.LateTick)};
-        _m30LateTicks=new (string,Action)[]{("camera fov",Capture.LateTick)};
+        _m30LateTicks=new (string,Action)[]{("camera fov",Capture.LateTick),("smooth camera",()=>CreatorCameraRigTools.Instance?.LateTick())};
         _m28LateTicks=new (string,Action)[]{("drone toggle",DroneToggle.LateTick),("compass icons",Compass.LateTick),("player marker",PlayerMarker.LateTick)};
         InstalledHooks = saveHooks+NativeHooks.Install(HarmonyInstance);
         Capture.Load(); // After the hook count: a saved «Плавная физика» installs its hook here.
@@ -236,7 +246,8 @@ public sealed class ToolkitMod : MelonMod
                 // 0.8.3: the action keys («Настройки») are captured the same way and never fire on
                 // the frame a key is being assigned.
                 bool chatOpen = Coop?.ChatOpen ?? false;
-                bool assigning = Hotkey.Capturing || Shortcuts.Capturing >= 0;
+                bool shotCap = CreatorScreenshotTools.Instance?.Capturing ?? false;
+                bool assigning = Hotkey.Capturing || Shortcuts.Capturing >= 0 || shotCap;
                 if (Hotkey.Capturing)
                 {
                     if (MenuOpen) Hotkey.TickCapture(kb); else Hotkey.CancelCapture();
@@ -245,12 +256,20 @@ public sealed class ToolkitMod : MelonMod
                 {
                     if (MenuOpen) Shortcuts.TickCapture(kb); else Shortcuts.CancelCapture();
                 }
+                else if (shotCap)
+                {
+                    if (MenuOpen) CreatorScreenshotTools.Instance.TickCapture(kb); else CreatorScreenshotTools.Instance.CancelCapture();
+                }
                 else if (Hotkey.Pressed(kb) && !(MenuOpen && Hotkey.Typing && (_ui?.TextFieldFocused ?? false)) && !chatOpen && !(Hotkey.Typing && NativeUiPriority.ExternalTextFocused) && !(Coop?.UiOpen ?? false))
                 {
                     if (MenuOpen) CloseMenu(); else Input.Open();
                 }
                 else if (MenuOpen && kb.escapeKey.wasPressedThisFrame) CloseMenu();
-                if (!assigning) Shortcuts.Tick(kb, MenuOpen && (_ui?.TextFieldFocused ?? false));
+                if (!assigning)
+                {
+                    Shortcuts.Tick(kb, MenuOpen && (_ui?.TextFieldFocused ?? false));
+                    CreatorScreenshotTools.Instance?.TickHotkey(kb, MenuOpen && (_ui?.TextFieldFocused ?? false));
+                }
             }
             if (MenuOpen) Input.Enforce();
             M17UiHoverProbe.Tick();
@@ -311,6 +330,7 @@ public sealed class ToolkitMod : MelonMod
 
     private void DrawGui()
     {
+        if (CreatorScreenshotTools.SuppressOverlays) return;
         if (_ui == null) return;
         _ui.SyncLanguage();
         if(MenuOpen&&NativeUiPriority.HasNativeFocus)YieldToNativeUi();
@@ -333,6 +353,8 @@ public sealed class ToolkitMod : MelonMod
         }
         // One FPS counter on top of everything, with or without the menu (0.8.3: was three copies).
         try { _ui.DrawFpsCounter(); } catch(Exception e) { Fail("FPS counter",e); }
+        try { _ui.DrawFpsTelemetryHud(); } catch(Exception e) { Fail("FPS telemetry HUD",e); }
+        try { _ui.DrawScreenshotToast(); } catch(Exception e) { Fail("screenshot toast",e); }
     }
 
     public override void OnSceneWasLoaded(int buildIndex,string sceneName)=>Loc.SceneLoaded(sceneName);
@@ -356,6 +378,8 @@ public sealed class ToolkitMod : MelonMod
         Stress?.Cancel();
         Navigation?.Flush();
         SafeTick("capture shutdown",()=>Capture?.Shutdown());
+        SafeTick("camera rig shutdown",()=>CreatorCameraRigTools.Instance?.Shutdown());
+        SafeTick("screenshots shutdown",()=>CreatorScreenshotTools.Instance?.Shutdown());
         RestoreTransient();
         _ui?.Dispose();
         _diagnosticIo?.Dispose();
@@ -426,6 +450,12 @@ public sealed class ToolkitMod : MelonMod
         SafeTick("restore atlas", () => Map?.Reset());
         SafeTick("restore conveniences", () => Convenience?.Reset());
         SafeTick("restore free placement", () => FreePlacement?.Reset());
+        SafeTick("restore ranch logistics", () => CreatorRanchTools.Instance?.Reset());
+        SafeTick("restore scene director", () => CreatorStageTools.Instance?.Reset());
+        SafeTick("restore camera poses", () => CreatorPoseTools.Instance?.Reset());
+        SafeTick("restore vac loadouts", () => CreatorVacLoadoutTools.Instance?.Reset());
+        SafeTick("restore camera rig", () => CreatorCameraRigTools.Instance?.Reset());
+        SafeTick("restore screenshots", () => CreatorScreenshotTools.Instance?.Reset());
         SafeTick("reset camera and capture", () => Capture?.ResetSession());
         CloseMenu();
         SafeTick("restore player", () => Player?.Reset());
@@ -517,6 +547,8 @@ public sealed class ToolkitMod : MelonMod
         AutoFeed?.Reset();Compass?.Reset();DronePanels?.Reset();
         DroneToggle?.Reset();
         FreePlacement?.Reset();Capture?.Shutdown();
+        CreatorRanchTools.Instance?.Reset();CreatorStageTools.Instance?.Reset();CreatorPoseTools.Instance?.Reset();CreatorVacLoadoutTools.Instance?.Reset();
+        CreatorCameraRigTools.Instance?.Shutdown();CreatorScreenshotTools.Instance?.Shutdown();
         var save=GameContext.Instance?.AutoSaveDirector;
         if(Ready)
         {
@@ -534,6 +566,7 @@ public sealed class ToolkitMod : MelonMod
         Pending = null;
         Hotkey?.CancelCapture();
         Shortcuts?.CancelCapture();
+        CreatorScreenshotTools.Instance?.CancelCapture();
         _ui?.ClearInteraction();
         try { Input.Close(); } catch (Exception e) { Fail("restore input", e); }
     }
@@ -667,6 +700,12 @@ public sealed class ToolkitMod : MelonMod
                     case "menu-gadgets-page": NavigateMenu(command,()=>{_ui.ShowGadgetsForTest();Gadgets.RefreshCatalog();}); break;
                     case "menu-refinery": NavigateMenu(command,()=>{_ui.ShowRefineryForTest();Queue("refinery catalog",Refinery.Refresh);}); break;
                     case "menu-time": NavigateMenu(command,_ui.ShowTimeRateForTest); break;
+                    case "menu-ranch": NavigateMenu(command,_ui.ShowRanchLogisticsForTest); break;
+                    case "menu-stage": NavigateMenu(command,_ui.ShowStageDirectorForTest); break;
+                    case "menu-poses": NavigateMenu(command,_ui.ShowCameraPosesForTest); break;
+                    case "menu-loadouts": NavigateMenu(command,_ui.ShowVacLoadoutsForTest); break;
+                    case "menu-smooth-cam": NavigateMenu(command,_ui.ShowSmoothCameraForTest); break;
+                    case "menu-screenshots": NavigateMenu(command,_ui.ShowScreenshotsForTest); break;
                     case "m14-audit": _sprintReadOnlySnapshot=ReadOnlySprintDiagnostics.Snapshot(this); break;
                     case "m15-audit": _sprintReadOnlySnapshot=M15RuntimeDiagnostics.Snapshot(this); break;
                     case "menu-radiant": NavigateMenu(command,_ui.ShowRadiantCatalog); break;
@@ -777,7 +816,7 @@ public sealed class ToolkitMod : MelonMod
                     default:
                         if(command.StartsWith("menu-tab ",StringComparison.Ordinal)&&int.TryParse(command.Substring(9),out int menuTab)&&menuTab>=0&&menuTab<ToolkitUi.TabCount)
                         {NavigateMenu(command,()=>_ui.ShowPage(menuTab));break;}
-                        if(Capture.Handle(command)||SaveNames.Handle(command))break; // 0.7.0 settings, same setters as the UI
+                        if(Capture.Handle(command)||SaveNames.Handle(command)||(CreatorCameraRigTools.Instance?.Handle(command)??false)||(CreatorScreenshotTools.Instance?.Handle(command)??false))break; // settings & filming tools, same setters as the UI
                         if(command=="free-placement-on"||command=="free-placement-off"){bool on=command.EndsWith("-on",StringComparison.Ordinal);if(Ready)Queue("free placement",()=>FreePlacement.Set(on));break;}
                         if(M28TestIpc.Handle(this,_ui,command,NavigateMenu))break; // ct-/m28- relay, ct-test.enabled gated
                         if(M27AcceptanceIpc.Handle(this,_ui,command,NavigateMenu))break; // M27 opt-in file gated
@@ -823,6 +862,8 @@ public sealed class ToolkitMod : MelonMod
         details.Append(NativeUiPriority.Diagnostics());
         details.Append(InfiniteBuildHooks.Diagnostics());
         details.Append(Capture.Diagnostics());details.Append(FreePlacement.Diagnostics());details.Append(SaveNames.Diagnostics());
+        if(CreatorCameraRigTools.Instance!=null)details.Append(CreatorCameraRigTools.Instance.Diagnostics());
+        if(CreatorScreenshotTools.Instance!=null)details.Append(CreatorScreenshotTools.Instance.Diagnostics());
         details.Append(StarlightBridge.Diagnostics());details.Append("UiLanguage: ").Append(Loc.Language).Append(" locale=").Append(Loc.LocaleCode).Append(" override=").Append(Loc.Override??"-").Append(" strings=").Append(Loc.TableSize).Append(" misses=").Append(Loc.MissCount).Append('\n');
         details.Append(M26AcceptanceCore.Diagnostics(this,_ui));details.Append(M26AcceptanceIpc.Diagnostics(this,_ui));
         details.Append(M27AcceptanceIpc.Diagnostics(this,_ui));

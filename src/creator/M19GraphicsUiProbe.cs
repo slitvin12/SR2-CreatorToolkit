@@ -13,7 +13,7 @@ internal static class M19GraphicsUiProbe
     private static IntPtr _session;private static int _stage=-1,_lodDraft;private static float _next,_beforeLod,_beforeFar,_appliedLod;
     internal static void Start(ToolkitMod app)
     {
-        if(_stage>=0||!app.Ready||app.Optimization.Active||app.Map.NativeMapOpen||NativeUiPriority.HasNativeFocus)throw new InvalidOperationException("Graphics UI probe requires idle gameplay and original graphics.");
+        if(_stage>=0||!app.Ready||app.Optimization.AnyActive||app.Map.NativeMapOpen||NativeUiPriority.HasNativeFocus)throw new InvalidOperationException("Graphics UI probe requires idle gameplay and original graphics.");
         var mouse=Mouse.current;if(mouse==null||mouse.leftButton.isPressed||mouse.rightButton.isPressed)throw new InvalidOperationException("Mouse unavailable or held.");
         _app=app;_session=app.Session;_mouse=mouse;_original=mouse.position.ReadValue();_enabled=mouse.enabled;
         _beforeLod=QualitySettings.lodBias;_beforeFar=Camera.main.farClipPlane;
@@ -43,8 +43,8 @@ internal static class M19GraphicsUiProbe
                 case 0:Check(ui.OptimizationVisibleForTest,"Graphics menu not visible");Pointer(100,386,true);break;
                 case 1:Pointer(290,386,true);break;
                 case 2:_lodDraft=ui.GraphicsDraftForTest.LodPercent;Check(_lodDraft>40&&_lodDraft<65,"Native LOD drag did not update draft");Check(!_app.Optimization.Active&&QualitySettings.lodBias==_beforeLod,"Draft slider wrote quality before explicit Apply");Pointer(290,386,false);break;
-                case 3:Pointer(950,242,true);break;
-                case 4:Pointer(950,242,false);break;
+                case 3:Pointer(422,242,true);break;
+                case 4:Pointer(422,242,false);break;
                 case 5:Check(ui.GraphicsSubpageForTest==2,"Post-effects tab click failed");Pointer(326,547,true);break;
                 case 6:Pointer(326,547,false);break;
                 case 7:Check(ui.GraphicsDraftForTest.DisabledEffects==M19Effects.MotionBlur,"Independent motion blur button changed wrong mask");Pointer(130,666,true);break;
