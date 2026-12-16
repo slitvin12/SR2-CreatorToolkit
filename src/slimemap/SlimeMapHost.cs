@@ -122,6 +122,7 @@ public sealed class ToolkitMod : MelonMod
         I = this;
         DataDirectory = Path.Combine(MelonEnvironment.UserDataDirectory, "SlimeMap");
         Directory.CreateDirectory(DataDirectory);
+        Loc.LoadPreference(DataDirectory);
         SeedHotkey("F7");
         _diagnosticIo = new DiagnosticIo(DataDirectory);
         HookCoexistence.Configure(HarmonyInstance, this);

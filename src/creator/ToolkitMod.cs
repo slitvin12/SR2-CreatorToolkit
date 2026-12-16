@@ -134,6 +134,7 @@ public sealed class ToolkitMod : MelonMod
         I = this;
         DataDirectory = Path.Combine(MelonEnvironment.UserDataDirectory, "CreatorToolkit");
         Directory.CreateDirectory(DataDirectory);
+        Loc.LoadPreference(DataDirectory);
         _diagnosticIo=new DiagnosticIo(DataDirectory);
         HookCoexistence.Configure(HarmonyInstance,this); // Before any hook install: tracks our patches so faults withdraw only them.
         ModInterop.Configure(this); // Known third-party mods (by name, reflection only) and slot-limit mods.

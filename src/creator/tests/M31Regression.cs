@@ -37,6 +37,43 @@ internal static class M31Regression
         string mapHost=File.ReadAllText(Path.Combine(root,"src","slimemap","SlimeMapHost.cs")),fpsHost=File.ReadAllText(Path.Combine(root,"src","slimefps","SlimeFpsHost.cs"));
         C(mapHost.Contains("try { UpdateFrame(); }")&&mapHost.Contains("Loc.Tick();")&&mapHost.Contains("Loc.SceneLoaded(sceneName)")&&
           mapHost.Contains("_ui.SyncLanguage();")&&fpsHost.Contains("Loc.Tick();"),"language: standalone hosts tick the locale poll and SlimeMap refreshes translated text");
+        string[] expectedCycle={null,"en","ru","de","fr","es","pt","zh","ja","ko"};
+        string curCycle=null;
+        bool cycleOk=true;
+        for(int ci=1;ci<=expectedCycle.Length;ci++){curCycle=LocaleCodePolicy.NextCycleCode(curCycle);if(curCycle!=expectedCycle[ci%expectedCycle.Length])cycleOk=false;}
+        C(cycleOk&&LocaleCodePolicy.NextCycleCode("en-GB")=="ru"&&LocaleCodePolicy.NextCycleCode("zh-Hans")=="ja","language: manual cycle traverses Auto and all 9 languages deterministically");
+        C(LocaleCodePolicy.CycleLabel(null,"en")=="Auto · EN"&&LocaleCodePolicy.CycleLabel(null,"ru")=="Авто · RU"&&
+          LocaleCodePolicy.CycleLabel("de","de")=="Lang · DE"&&LocaleCodePolicy.CycleLabel("ru","ru")=="Язык · RU"&&
+          LocaleCodePolicy.CycleCodes.Where(c=>c!=null&&c!="ru").All(c=>!LocaleCodePolicy.CycleLabel(c,c).Any(ch=>ch>='\u0400'&&ch<='\u04FF')),
+          "language: cycle button label stays concise with zero Cyrillic on non-Russian locales");
+        bool prefOk=LocaleCodePolicy.ParsePreference(LocaleCodePolicy.FormatPreference(null))==null&&
+          LocaleCodePolicy.CycleCodes.Where(c=>c!=null).All(c=>LocaleCodePolicy.ParsePreference(LocaleCodePolicy.FormatPreference(c))==c)&&
+          LocaleCodePolicy.ParsePreference("# comment\nlanguage=en-GB\n")=="en"&&
+          LocaleCodePolicy.ParsePreference("language=auto")==null&&
+          LocaleCodePolicy.ParsePreference("language=bogus")==null&&
+          LocaleCodePolicy.ParsePreference("")==null;
+        string prefTmp=Path.Combine(Path.GetTempPath(),"ct-lang-pref-"+Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(prefTmp);
+            string prefFile=Path.Combine(prefTmp,LocaleCodePolicy.ConfigFileName);
+            File.WriteAllText(prefFile,LocaleCodePolicy.FormatPreference("ja"),new System.Text.UTF8Encoding(false));
+            prefOk&=LocaleCodePolicy.ParsePreference(File.ReadAllText(prefFile,System.Text.Encoding.UTF8))=="ja";
+            File.WriteAllText(prefFile,LocaleCodePolicy.FormatPreference(null),new System.Text.UTF8Encoding(false));
+            prefOk&=LocaleCodePolicy.ParsePreference(File.ReadAllText(prefFile,System.Text.Encoding.UTF8))==null;
+        }
+        finally{if(Directory.Exists(prefTmp))Directory.Delete(prefTmp,true);}
+        C(prefOk,"language: language.cfg preference round-trips auto, all 9 codes, regional aliases and rejects bogus input");
+        string mapUi=File.ReadAllText(Path.Combine(root,"src","slimemap","SlimeMapSettingsUi.cs")),fpsUi=File.ReadAllText(Path.Combine(root,"src","slimefps","SlimeFpsSettingsUi.cs"));
+        C(loc.Contains("internal static void LoadPreference(string dataDir)")&&loc.Contains("internal static void CycleManualLanguage(string dataDir)")&&
+          loc.Contains("internal static string CycleButtonLabel()")&&loc.Contains("internal static bool HasManualOverride")&&
+          loc.Contains("LocaleCode = \"\";")&&loc.Contains("_candidate = null;")&&loc.Contains("if (Override == null) Apply(ReadSystemLocale(), \"system\");"),
+          "language: Loc exposes persistence/cycle helpers and SetOverride(null) immediately re-evaluates live locale");
+        C(mod.Contains("Loc.LoadPreference(DataDirectory);")&&mapHost.Contains("Loc.LoadPreference(DataDirectory);")&&fpsHost.Contains("Loc.LoadPreference(DataDirectory);"),
+          "language: Creator Toolkit, SlimeMap and SlimeFPS load saved language.cfg on startup");
+        C(mapUi.Contains("Loc.CycleButtonLabel()")&&mapUi.Contains("Loc.CycleManualLanguage(_app.DataDirectory)")&&
+          fpsUi.Contains("Loc.CycleButtonLabel()")&&fpsUi.Contains("Loc.CycleManualLanguage(_app.DataDirectory)"),
+          "language: SlimeMap (F7) and SlimeFPS (F8) expose the 1-click language switcher button");
         C(loc.Contains("private static string TableName(")&&loc.Contains("\"CreatorToolkit.\" + TableName(lang) + \".tsv\"")&&
           loc.Contains("\"CreatorToolkit.LocEnglish.tsv\""),
           "language: per-locale tables with English fallback");

@@ -31,7 +31,9 @@ internal sealed partial class ToolkitUi
             BeginGroup(window);
             try
             {
-                L.Label(new Rect(28, 20, width - 160, 40), "Миникарта", _heading);
+                L.Label(new Rect(28, 20, width - 272, 40), "Миникарта", _heading);
+                if (Button(new Rect(width - 236, 22, 108, 40), Loc.CycleButtonLabel(), Loc.HasManualOverride ? _selectedButton : _button))
+                    Loc.CycleManualLanguage(_app.DataDirectory);
                 if (Button(new Rect(width - 120, 22, 92, 40), "Закрыть", _button)) { _app.CloseMenu(); return; }
                 Fill(new Rect(28, 66, width - 56, 1), new Color(.15f, .85f, .78f, .35f));
                 float y = 84;

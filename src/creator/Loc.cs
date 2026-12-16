@@ -47,7 +47,7 @@ internal static class Loc
         if (!_initialized)
         {
             _initialized = true;
-            Apply(ReadSystemLocale(), "system");
+            if (Override == null) Apply(ReadSystemLocale(), "system");
         }
         float now = Time.unscaledTime;
         if (now < _nextPoll) return;
@@ -67,9 +67,50 @@ internal static class Loc
 
     internal static void SetOverride(string code)
     {
-        Override = string.IsNullOrEmpty(code) ? null : code;
+        if (string.IsNullOrEmpty(code))
+        {
+            Override = null;
+            LocaleCode = "";
+            _candidate = null;
+            _nextPoll = 0;
+            string live = _sceneReady ? ReadGameLocale() : null;
+            Apply(string.IsNullOrEmpty(live) ? ReadSystemLocale() : live, "auto");
+            return;
+        }
+        Override = code;
         _nextPoll = 0;
-        if (Override != null) Apply(Override, "override");
+        Apply(Override, "override");
+    }
+
+    internal static bool HasManualOverride => Override != null;
+
+    internal static string CycleButtonLabel() => LocaleCodePolicy.CycleLabel(Override, Language);
+
+    internal static void LoadPreference(string dataDir)
+    {
+        if (string.IsNullOrEmpty(dataDir)) return;
+        try
+        {
+            string path = Path.Combine(dataDir, LocaleCodePolicy.ConfigFileName);
+            if (!File.Exists(path)) return;
+            string lang = LocaleCodePolicy.ParsePreference(File.ReadAllText(path, Encoding.UTF8));
+            if (lang != null) SetOverride(lang);
+            else if (Override != null) SetOverride(null);
+        }
+        catch (Exception e) { try { ToolkitMod.I?.LoggerInstance.Warning("[loc] load preference: " + e.Message); } catch { } }
+    }
+
+    internal static void CycleManualLanguage(string dataDir)
+    {
+        string next = LocaleCodePolicy.NextCycleCode(Override);
+        SetOverride(next);
+        if (string.IsNullOrEmpty(dataDir)) return;
+        try
+        {
+            Directory.CreateDirectory(dataDir);
+            File.WriteAllText(Path.Combine(dataDir, LocaleCodePolicy.ConfigFileName), LocaleCodePolicy.FormatPreference(next), new UTF8Encoding(false));
+        }
+        catch (Exception e) { try { ToolkitMod.I?.LoggerInstance.Warning("[loc] save preference: " + e.Message); } catch { } }
     }
 
     private static string ReadGameLocale()
