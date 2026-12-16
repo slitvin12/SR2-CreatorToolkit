@@ -64,8 +64,8 @@ internal sealed partial class ToolkitUi
         }
 
         int smoothPct = Mathf.RoundToInt(rig.Smoothness * 100f);
-        L.Label(new Rect(18, top + 118, 170, 32), "Инерция · " + smoothPct + "%", _muted);
-        float nextSmooth = Slider(67, new Rect(192, top + 121, lw - 174, 28),
+        SingleLineLabel(new Rect(18, top + 116, 174, 36), "Инерция · " + smoothPct + "%", true);
+        float nextSmooth = Slider(67, new Rect(196, top + 120, lw - 178, 28),
             rig.Smoothness, CreatorV010Policy.MinCameraSmoothness, CreatorV010Policy.MaxCameraSmoothness);
         if (Math.Abs(nextSmooth - rig.Smoothness) > 0.005f) rig.SetSmoothness(nextSmooth);
 
@@ -78,7 +78,7 @@ internal sealed partial class ToolkitUi
         }
 
         float tauMs = CreatorV010Policy.CameraTauSeconds(rig.Smoothness) * 1000f;
-        L.Label(new Rect(18, top + 224, lw, 30), "Отклик затухания · " + tauMs.ToString("0", CultureInfo.InvariantCulture) + " мс", _muted);
+        SingleLineLabel(new Rect(18, top + 222, lw, 32), "Отклик затухания · " + tauMs.ToString("0", CultureInfo.InvariantCulture) + " мс", true);
         L.Label(new Rect(18, top + 260, lw, 34), rig.SmoothLook ? "Активно пешком и в полёте" : "Мгновенный стандартный обзор", _small);
         Hint(new Rect(18, top + 300, lw, 98),
             "Сглаживает вращение камеры с кинематографичной инерцией без рывков. Не мешает меню и карте; при выключении сразу возвращает обычный обзор.", _atlasDetail);
@@ -95,9 +95,9 @@ internal sealed partial class ToolkitUi
         }
 
         string yawSign = rig.AutoPanYaw > 0f ? "+" : "";
-        L.Label(new Rect(x + 18, top + 116, 198, 32),
-            "Горизонталь · " + yawSign + rig.AutoPanYaw.ToString("0.#", CultureInfo.InvariantCulture) + "°/с", _muted);
-        float nextYaw = Slider(68, new Rect(x + 220, top + 119, lw - 202, 28),
+        SingleLineLabel(new Rect(x + 18, top + 114, 214, 36),
+            "Горизонталь · " + yawSign + rig.AutoPanYaw.ToString("0.#", CultureInfo.InvariantCulture) + "°/с", true);
+        float nextYaw = Slider(68, new Rect(x + 236, top + 118, lw - 218, 28),
             rig.AutoPanYaw, CreatorV010Policy.MinAutoPanYaw, CreatorV010Policy.MaxAutoPanYaw);
         if (Math.Abs(nextYaw - rig.AutoPanYaw) > 0.1f) rig.SetAutoPanYaw(nextYaw);
 
@@ -110,9 +110,9 @@ internal sealed partial class ToolkitUi
         }
 
         string pitchSign = rig.AutoPanPitch > 0f ? "+" : "";
-        L.Label(new Rect(x + 18, top + 216, 174, 32),
-            "Наклон · " + pitchSign + rig.AutoPanPitch.ToString("0.#", CultureInfo.InvariantCulture) + "°/с", _muted);
-        float nextPitch = Slider(69, new Rect(x + 196, top + 219, lw - 246, 28),
+        SingleLineLabel(new Rect(x + 18, top + 214, 196, 36),
+            "Наклон · " + pitchSign + rig.AutoPanPitch.ToString("0.#", CultureInfo.InvariantCulture) + "°/с", true);
+        float nextPitch = Slider(69, new Rect(x + 218, top + 218, lw - 268, 28),
             rig.AutoPanPitch, CreatorV010Policy.MinAutoPanPitch, CreatorV010Policy.MaxAutoPanPitch);
         if (Math.Abs(nextPitch - rig.AutoPanPitch) > 0.1f) rig.SetAutoPanPitch(nextPitch);
         if (Button(new Rect(x + 18 + lw - 60f, top + 214, 60f, 36), "0", Math.Abs(rig.AutoPanPitch) < 0.1f ? _selectedButton : _button))
@@ -125,7 +125,7 @@ internal sealed partial class ToolkitUi
         // ── Compact bottom status bar ─────────────────────────────────────────────────────
         float sy = top + cardH + 14f;
         L.Box(new Rect(0, sy, w, 58f), GUIContent.none, _card);
-        L.Label(new Rect(18, sy + 13, w - 268f, 32f), rig.Status, _muted);
+        SingleLineLabel(new Rect(18, sy + 11, w - 268f, 36f), rig.Status, true);
         if (Button(new Rect(w - 238f, sy + 9, 220f, 40f), "Клавиши в Настройках →", _button))
         { ShowPage(8); return; }
     }
@@ -154,7 +154,7 @@ internal sealed partial class ToolkitUi
             shots.TriggerCapture();
         GUI.enabled = enabled;
 
-        L.Label(new Rect(18, top + 118, 118, 36), "Клавиша", _muted);
+        SingleLineLabel(new Rect(18, top + 116, 118, 40), "Клавиша", true);
         string keyCaption = shots.Capturing
             ? "Нажмите клавишу…"
             : string.IsNullOrEmpty(shots.Hotkey)
@@ -181,10 +181,10 @@ internal sealed partial class ToolkitUi
         // ── Top-Right card: Quality & Options ─────────────────────────────────────────────
         L.Box(new Rect(x, top, col, topH), GUIContent.none, _card);
         L.Label(new Rect(x + 18, top + 12, lw, 38), "Качество и поведение", _heading);
-        L.Label(new Rect(x + 18, top + 58, 134, 34), "Масштаб PNG", _muted);
+        SingleLineLabel(new Rect(x + 18, top + 56, 146, 38), "Масштаб PNG", true);
         int sIdx = Array.IndexOf(CreatorV010Policy.ScreenshotScales, shots.Scale);
         if (sIdx < 0) sIdx = 0;
-        int nextScale = NavigationChoice(new Rect(x + 156, top + 56, lw - 138, 38), ShotScaleTitles, sIdx);
+        int nextScale = NavigationChoice(new Rect(x + 168, top + 56, lw - 150, 38), ShotScaleTitles, sIdx);
         if (nextScale >= 0 && nextScale != sIdx) shots.SetScale(CreatorV010Policy.ScreenshotScales[nextScale]);
 
         float half = (lw - 10f) / 2f;
@@ -205,7 +205,7 @@ internal sealed partial class ToolkitUi
         float fh = help ? 232f : 196f;
         L.Box(new Rect(0, fy, w, fh), GUIContent.none, _card);
         L.Label(new Rect(18, fy + 12, 480, 38), "Папка сохранения PNG", _heading);
-        L.Label(new Rect(512, fy + 15, w - 530f, 32), "Снято за сеанс: " + shots.TotalCaptured, _muted);
+        SingleLineLabel(new Rect(512, fy + 14, w - 530f, 34), "Снято за сеанс: " + shots.TotalCaptured, true);
 
         float presetW = (w - 36f - 24f) / 4f;
         for (int i = 0; i < ShotPresetTitles.Length; i++)
@@ -232,7 +232,7 @@ internal sealed partial class ToolkitUi
         if (Button(new Rect(bx, fy + 104, w - 18f - bx, 40), "Открыть", _button))
             shots.OpenFolder();
 
-        L.Label(new Rect(18, fy + 154, w - 36f, 28), shots.Status, _muted);
+        SingleLineLabel(new Rect(18, fy + 152, w - 36f, 32), shots.Status, true);
         Hint(new Rect(18, fy + 188, w - 36f, 36), "Файлы сохраняются в формате SR2_ГГГГ-ММ-ДД_ЧЧ-мм-сс_NNN.png; папка создаётся автоматически.", _atlasDetail);
     }
 

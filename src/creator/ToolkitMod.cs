@@ -10,13 +10,13 @@ using MelonLoader.Utils;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[assembly: MelonInfo(typeof(CreatorToolkit.ToolkitMod), "Creator Toolkit", "0.10.0", "slitvin12", "https://github.com/slitvin12/SR2-CreatorToolkit")]
+[assembly: MelonInfo(typeof(CreatorToolkit.ToolkitMod), "Creator Toolkit", "0.10.1", "slitvin12", "https://github.com/slitvin12/SR2-CreatorToolkit")]
 [assembly: MelonGame("MonomiPark", "SlimeRancher2")]
-[assembly: AssemblyVersion("0.10.0.0")]
-[assembly: AssemblyFileVersion("0.10.0.0")]
+[assembly: AssemblyVersion("0.10.1.0")]
+[assembly: AssemblyFileVersion("0.10.1.0")]
 // Starlight mod menu (StarlightPackageManager): description, links and the embedded CreatorToolkit.icon.png.
 [assembly: AssemblyDescription("Creator & quality-of-life toolkit: player cheats, spawning, smart ranch logistics, scene staging & camera pose bookmarks, vacpack loadouts, atlas with markers, minimap, FPS counter and graphics optimization. Open the menu with Insert.\nНабор создателя: читы игрока, спавн, логистика ранчо и курятников, режиссёр сцены и камера-закладки, пресеты вакпака, атлас и метки, миникарта, счётчик FPS и оптимизация графики. Меню — клавиша Insert.")]
-[assembly: AssemblyMetadata("display_version", "0.10.0")]
+[assembly: AssemblyMetadata("display_version", "0.10.1")]
 [assembly: AssemblyMetadata("source_code", "https://github.com/slitvin12/SR2-CreatorToolkit")]
 // SR2 Mod Manager: hooks shared with these mods were checked together (co-op via Ranching Together).
 [assembly: AssemblyMetadata("SR2ModManager.CompatibleWith", "SR2MP;Lycoreia;Starlight;InfiniteHealth")]
@@ -29,7 +29,7 @@ namespace CreatorToolkit;
 public sealed class ToolkitMod : MelonMod
 {
     internal static ToolkitMod I;
-    internal const string Version = "0.10.0";
+    internal const string Version = "0.10.1";
     internal readonly InputCapture Input = new();
     internal PlayerTools Player;
     internal MultiplayerBridge Coop; // Ranching Together (SR2MP) / Lycoreia co-op rules; inert without the mod.
@@ -207,6 +207,7 @@ public sealed class ToolkitMod : MelonMod
         _m30LateTicks=new (string,Action)[]{("camera fov",Capture.LateTick),("smooth camera",()=>CreatorCameraRigTools.Instance?.LateTick())};
         _m28LateTicks=new (string,Action)[]{("drone toggle",DroneToggle.LateTick),("compass icons",Compass.LateTick),("player marker",PlayerMarker.LateTick)};
         InstalledHooks = saveHooks+NativeHooks.Install(HarmonyInstance);
+        InstalledHooks += CreatorCameraRigHooks.Install(HarmonyInstance);
         Capture.Load(); // After the hook count: a saved «Плавная физика» installs its hook here.
         LoggerInstance.Msg("CreatorToolkit " + Version + " initialized; standalone MelonLoader/IL2CPP; menu key " + Hotkey.Key + ".");
     }
@@ -380,6 +381,7 @@ public sealed class ToolkitMod : MelonMod
         SafeTick("capture shutdown",()=>Capture?.Shutdown());
         SafeTick("camera rig shutdown",()=>CreatorCameraRigTools.Instance?.Shutdown());
         SafeTick("screenshots shutdown",()=>CreatorScreenshotTools.Instance?.Shutdown());
+        SafeTick("classic island shutdown",ClassicIslandBridge.Dispose);
         RestoreTransient();
         _ui?.Dispose();
         _diagnosticIo?.Dispose();
@@ -706,6 +708,7 @@ public sealed class ToolkitMod : MelonMod
                     case "menu-loadouts": NavigateMenu(command,_ui.ShowVacLoadoutsForTest); break;
                     case "menu-smooth-cam": NavigateMenu(command,_ui.ShowSmoothCameraForTest); break;
                     case "menu-screenshots": NavigateMenu(command,_ui.ShowScreenshotsForTest); break;
+                    case "menu-classic-island": NavigateMenu(command,_ui.ShowClassicIslandForTest); break;
                     case "m14-audit": _sprintReadOnlySnapshot=ReadOnlySprintDiagnostics.Snapshot(this); break;
                     case "m15-audit": _sprintReadOnlySnapshot=M15RuntimeDiagnostics.Snapshot(this); break;
                     case "menu-radiant": NavigateMenu(command,_ui.ShowRadiantCatalog); break;
@@ -864,7 +867,7 @@ public sealed class ToolkitMod : MelonMod
         details.Append(Capture.Diagnostics());details.Append(FreePlacement.Diagnostics());details.Append(SaveNames.Diagnostics());
         if(CreatorCameraRigTools.Instance!=null)details.Append(CreatorCameraRigTools.Instance.Diagnostics());
         if(CreatorScreenshotTools.Instance!=null)details.Append(CreatorScreenshotTools.Instance.Diagnostics());
-        details.Append(StarlightBridge.Diagnostics());details.Append("UiLanguage: ").Append(Loc.Language).Append(" locale=").Append(Loc.LocaleCode).Append(" override=").Append(Loc.Override??"-").Append(" strings=").Append(Loc.TableSize).Append(" misses=").Append(Loc.MissCount).Append('\n');
+        details.Append(StarlightBridge.Diagnostics());details.Append(ClassicIslandBridge.Diagnostics());details.Append("UiLanguage: ").Append(Loc.Language).Append(" locale=").Append(Loc.LocaleCode).Append(" override=").Append(Loc.Override??"-").Append(" strings=").Append(Loc.TableSize).Append(" misses=").Append(Loc.MissCount).Append('\n');
         details.Append(M26AcceptanceCore.Diagnostics(this,_ui));details.Append(M26AcceptanceIpc.Diagnostics(this,_ui));
         details.Append(M27AcceptanceIpc.Diagnostics(this,_ui));
         details.Append(M28TestIpc.Diagnostics(this));

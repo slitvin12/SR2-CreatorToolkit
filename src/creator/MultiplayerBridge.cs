@@ -442,7 +442,8 @@ internal sealed class MultiplayerBridge
         "currency max" or "currency add" or "currency set" or "currency 100000" or "currency 10000" or "Уменьшить нью-баксы?" or "Обнулить нью-баксы?" => "currency",
         "teleport waypoint" or "map click teleport" or "custom map teleport" or "safe custom teleport" or "tracking teleport"
             or "m27 acceptance tracking teleport" or "teleport atlas marker" or "recall checkpoint"
-            or "safe native phenomenon travel" or "atlas return" or "return from atlas" or "pose apply" => "teleport",
+            or "safe native phenomenon travel" or "atlas return" or "return from atlas" or "pose apply"
+            or "classic island teleport" => "teleport",
         "weather" or "clear weather" or "native weather" or "Дождаться твёрдой фазы Aurora?" => "weather",
         "set hour" or "set time" or "time +1" or "time +6" => "time",
         "Открыть дверь?" or "Открыть весь атлас?" or "Открыть всю Слаймопедию" or "Открыть карту и ноды"

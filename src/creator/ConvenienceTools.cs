@@ -215,9 +215,16 @@ internal sealed class ConvenienceTools
         HudCoordinates=$"X {p.x:0.0}   Y {p.y:0.0}   Z {p.z:0.0}";
         var zone=_app.Context.PlayerZoneTracker?.GetCurrentZone()??_app.Context.PlayerZoneTracker?.GetLatestZone();
         var zoneId=zone?.Pointer??IntPtr.Zero;
+        // 0.10.1: show the active Classic Island biome in the Info HUD when Beatrix is on Classic Island.
+        if(ClassicIslandBridge.TryGetActiveBiomeTitle(p,out string islandBiome))
+        {
+            _hudZone=IntPtr.Zero;_nextZoneText=0f;
+            HudZone=Loc.T("Остров Классики")+" · "+islandBiome;
+            HudShortZone=HudZone.Length>28?HudZone.Substring(0,25)+"…":HudZone;
+        }
         // Localization can involve native tables/handles. Resolve on zone change
         // and occasionally for a language change, not on every 4 Hz position tick.
-        if(zoneId!=_hudZone||Time.unscaledTime>=_nextZoneText)
+        else if(zoneId!=_hudZone||Time.unscaledTime>=_nextZoneText)
         {
             _hudZone=zoneId;_nextZoneText=Time.unscaledTime+5f;
             HudZone=zone?.Name?.GetLocalizedString();

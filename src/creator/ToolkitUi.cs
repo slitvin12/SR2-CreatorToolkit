@@ -33,7 +33,18 @@ internal sealed partial class ToolkitUi
     private int _dragSlider = -1;
     private float _menuOpenedAt=-10f;
     private bool _menuEntering;
-    internal void BeginOpenAnimation(){_menuOpenedAt=Time.unscaledTime;_menuEntering=true;ClearInteraction();}
+    internal void BeginOpenAnimation()
+    {
+        _menuOpenedAt=Time.unscaledTime;_menuEntering=true;ClearInteraction();
+        var left=Mouse.current?.leftButton;
+        if(left!=null)
+        {
+            bool isPressed=left.isPressed;
+            bool rawPressed=left.wasPressedThisFrame;
+            uint step=rawPressed||isPressed?left.m_UpdateCountLastPressed:0u;
+            _leftPressGate.ArmFromCurrent(isPressed,step!=0,step,Time.frameCount);
+        }
+    }
     internal float OpeningProgress=>UiThemePolicy.OpeningProgress(Time.unscaledTime-_menuOpenedAt);
     internal bool DetailedHelp;
     private Texture2D _sliderTrackPaint,_sliderFillPaint,_sliderGlowPaint,_shadowPaint;
@@ -66,6 +77,7 @@ internal sealed partial class ToolkitUi
         _uiMouseRoot=Mouse.current;
         if(_uiMouseRoot!=null)
         {_mousePositionRoot=_uiMouseRoot.position;_mouseLeftRoot=_uiMouseRoot.leftButton;_mouseRightRoot=_uiMouseRoot.rightButton;}
+        ObserveLeftPointer();
         if(_paintSession!=_app.Session){_nativePaintTextures.Clear();_paintSession=_app.Session;}
         var st=_uiContextRoot.PlayerState;
         int health=st.GetCurrHealth(),maxHealth=st.GetMaxHealth(),energy=st.GetCurrEnergy(),maxEnergy=st.GetMaxEnergy();
@@ -86,8 +98,9 @@ internal sealed partial class ToolkitUi
     // A slider or scroll drag owns the mouse until release, even outside its rect.
     internal bool PointerCaptured=>_dragSlider>=0||_dragScroll>=0;
     private float _dragScrollOffset, _scale = 1f;
-    private int _pointerFrame = -1;
-    private bool _pointerConsumed;
+    private PointerPressGate _leftPressGate = PointerPressGate.Create();
+    private int _lastUiSpawnFrame = -1;
+    private float _lastUiSpawnTime = -10f;
     private bool _bodyInteractionBlocked;
     private bool _nativeMapOverlayDrawing,_nativeMapPointerAllowed;
     private bool CanHover(Rect rect)=>InputEnabled&&PointerWithinGroups()&&rect.Contains(Pointer());
@@ -104,6 +117,7 @@ internal sealed partial class ToolkitUi
     private GUIStyle _atlasDetail,_atlasHelp,_atlasChipHead,_atlasChip;
     private GUIStyle _small,_iconTab,_iconTabCompact,_iconTabSmall,_goldButton,_violetButton,_shadowBox,_glowBox,_trackStyle,_fillStyle,_tableHeading;
     private GUIStyle _buttonText17,_buttonText16,_buttonText15,_buttonText14,_selectedRowText;
+    private GUIStyle _singleLabel20,_singleLabel18,_singleLabel16,_singleLabel15,_singleLabel14,_singleMuted17,_singleMuted15,_singleMuted14;
     private readonly Dictionary<IntPtr,GUIStyle> _textShadows=new();
     private GUIStyle[] _titleGradient;
     private Texture2D _slimeKnob,_badgeCircle,_headerGradient;
@@ -241,10 +255,11 @@ internal sealed partial class ToolkitUi
         _mapCardShown=null;_mapCardSlot=null;_atlasChipSource=null;
         _phenomenaPage=false;_phenomenaScroll=Vector2.zero;_phenomenaSelection="";_timePage=false;
         _infoPage=false;_capturePage=false;_saveNamePage=false;_saveNameDraft="";_farmPage=false;
-        _stagePage=false;_posePage=false;_loadoutPage=false;_poseName="";_loadoutName="";_poseScroll=_loadoutScroll=Vector2.zero;ResetV010FarmUi();ResetV010CaptureUi();
+        _stagePage=false;_posePage=false;_loadoutPage=false;_poseName="";_loadoutName="";_poseScroll=_loadoutScroll=Vector2.zero;ResetV010FarmUi();ResetV010CaptureUi();ResetClassicIslandUi();
         ResetOptimizationUi();
         PaintTelemetry.Reset();_tabClickAt=0;_tabClickIndex=-1;
         ResetExplorerUi();ResetCreationUi();_headerSlime=null;ResetM27Ui();
+        _lastUiSpawnFrame=-1;_lastUiSpawnTime=-10f;_leftPressGate.Reset();
     }
     internal void Dispose()
     {
@@ -454,12 +469,21 @@ internal sealed partial class ToolkitUi
         _headerGradient.Apply(false,true);_textures.Add(_headerGradient);
         _label = CopyStyle(GUI.skin.label);
         _label.font = _font; _label.fontSize = 20; _label.alignment = TextAnchor.MiddleLeft;
+        _label.wordWrap = false;
         _label.fontStyle=_ownsFont?FontStyle.Bold:FontStyle.Normal;
         _label.clipping=TextClipping.Clip;
         _label.richText = false; _label.normal.textColor = TextTint(Hex(UiThemePolicy.Body));
         _muted = CopyStyle(_label); _muted.fontSize = 18; _muted.wordWrap = true;
         _muted.fontSize=17;_muted.normal.textColor = TextTint(Hex(0x665749));
         _selectedRowText=CopyStyle(_muted);_selectedRowText.normal.textColor=TextTint(_ink);
+        _singleLabel20=CopyStyle(_label);_singleLabel20.wordWrap=false;_singleLabel20.padding=new RectOffset(0,0,0,0);
+        _singleLabel18=CopyStyle(_singleLabel20);_singleLabel18.fontSize=18;
+        _singleLabel16=CopyStyle(_singleLabel20);_singleLabel16.fontSize=16;
+        _singleLabel15=CopyStyle(_singleLabel20);_singleLabel15.fontSize=15;
+        _singleLabel14=CopyStyle(_singleLabel20);_singleLabel14.fontSize=14;
+        _singleMuted17=CopyStyle(_muted);_singleMuted17.wordWrap=false;_singleMuted17.alignment=TextAnchor.MiddleLeft;_singleMuted17.padding=new RectOffset(0,0,0,0);
+        _singleMuted15=CopyStyle(_singleMuted17);_singleMuted15.fontSize=15;
+        _singleMuted14=CopyStyle(_singleMuted17);_singleMuted14.fontSize=14;
         // The narrow atlas sidebar is not a normal 18 px menu paragraph.
         // Reserve exactly two explicit help lines; wrapping a long first line
         // used to push the safety warning outside its clipped 40 px rectangle.
@@ -769,16 +793,30 @@ internal sealed partial class ToolkitUi
         foreach(var clip in _groupRects)if(!clip.Contains(global))return false;
         return true;
     }
+    private void ObserveLeftPointer()
+    {
+        var mouse = Mouse.current;
+        var left = mouse != null ? mouse.leftButton : null;
+        if (left != null) _leftPressGate.Observe(left.isPressed, Time.frameCount);
+    }
     private bool Pressed(Rect rect)
     {
-        if (_pointerFrame != Time.frameCount)
+        int frame = Time.frameCount;
+        var mouse = Mouse.current;
+        var left = mouse != null ? mouse.leftButton : null;
+        if (left == null) return false;
+        bool isPressed = left.isPressed;
+        _leftPressGate.Observe(isPressed, frame);
+        if (_leftPressGate.ConsumedFrame == frame)
         {
-            _pointerFrame = Time.frameCount;
-            _pointerConsumed = false;
+            ConsumePointerEvent();
+            return false;
         }
-        if (!InputEnabled || _pointerConsumed || Mouse.current == null ||
-            !Mouse.current.leftButton.wasPressedThisFrame || !PointerWithinGroups() || !rect.Contains(Pointer())) return false;
-        _pointerConsumed = true;
+        if (!InputEnabled || !left.wasPressedThisFrame) return false;
+        uint pressStep = left.m_UpdateCountLastPressed;
+        if (!_leftPressGate.CanConsume(isPressed, true, pressStep != 0, pressStep, frame) ||
+            !PointerWithinGroups() || !rect.Contains(Pointer())) return false;
+        _leftPressGate.Consume(isPressed, pressStep != 0, pressStep, frame);
         BlurTextInput();
         ConsumePointerEvent();
         return true;
@@ -811,6 +849,7 @@ internal sealed partial class ToolkitUi
     // Called at the top of every IMGUI entry point: a game language switch rebuilds text caches.
     internal void SyncLanguage()
     {
+        ObserveLeftPointer();
         if(_languageGeneration==Loc.Generation)return;
         _languageGeneration=Loc.Generation;
         _buttonLabels.Clear();_ellipsized.Clear();_confirmText=null;_footerSource=null;
@@ -827,6 +866,33 @@ internal sealed partial class ToolkitUi
         if(_buttonText16.CalcSize(content).x<=available)return _buttonText16;
         if(_buttonText15.CalcSize(content).x<=available)return _buttonText15;
         return _buttonText14;
+    }
+    // Single-line auto-fitting label for tight label+button and label+slider rows:
+    // never wraps onto 2 vertically-clipped lines across any of the 9 supported languages.
+    private void SingleLineLabel(Rect rect,string text,bool muted=false)
+    {
+        if(string.IsNullOrEmpty(text))return;
+        var content=ButtonContent(text);
+        float avail=Mathf.Max(4f,rect.width);
+        GUIStyle chosen;
+        if(muted)
+        {
+            if(_singleMuted17.CalcSize(content).x<=avail)chosen=_singleMuted17;
+            else if(_singleMuted15.CalcSize(content).x<=avail)chosen=_singleMuted15;
+            else chosen=_singleMuted14;
+        }
+        else
+        {
+            if(_singleLabel20.CalcSize(content).x<=avail)chosen=_singleLabel20;
+            else if(_singleLabel18.CalcSize(content).x<=avail)chosen=_singleLabel18;
+            else if(_singleLabel16.CalcSize(content).x<=avail)chosen=_singleLabel16;
+            else if(_singleLabel15.CalcSize(content).x<=avail)chosen=_singleLabel15;
+            else chosen=_singleLabel14;
+        }
+        if(chosen.CalcSize(content).x>avail)
+            L.Label(rect,RawContent(Ellipsize(text,avail,chosen)),chosen);
+        else
+            L.Label(rect,content,chosen);
     }
     // A status that shares a row with buttons must never be clipped by its rect: one 17 px line,
     // else one 14 px line, else head + detail on two 14 px lines (detail ellipsized only if still too wide).
@@ -1725,7 +1791,7 @@ internal sealed partial class ToolkitUi
             _search=TextBox("spawn-search",new Rect(0,48,area.width-148,38),_search);
             if(Button(new Rect(area.width-136,48,136,38),"Обновить",_button))_app.Queue("catalog",_app.Actors.RefreshCatalog);
             const float top=102,sidebar=168,gap=14;
-            float rightW=322,x=area.width-rightW,listX=sidebar+gap,listW=x-gap-listX,height=area.height-top;
+            float rightW=CreatorV010Policy.SpawnRightPanelWidth,x=area.width-rightW,listX=sidebar+gap,listW=x-gap-listX,height=area.height-top;
             L.Box(new Rect(0,top,sidebar,height),GUIContent.none,_card);
             for(int i=0;i<_categories.Length;i++)
                 if(Button(new Rect(10,top+12+i*53,sidebar-20,43),_categories[i],i==_category?_selectedButton:_button))
@@ -1757,10 +1823,11 @@ internal sealed partial class ToolkitUi
             }
             else
             {
-                L.Label(new Rect(x+18,top+174,rightW-36-150,28),"Количество · "+_quantity,_label);
+                CreatorV010Policy.ComputeSpawnQuantityRow(rightW,out float qtyX,out float qtyW,out float placeX,out float placeW,out float rowH);
+                SingleLineLabel(new Rect(x+qtyX,top+168,qtyW,rowH),"Количество · "+_quantity);
                 // 0.8.7: placement mode — the cursor picks the spot, the wheel or Q/E the facing.
                 bool placeEnabled=GUI.enabled;GUI.enabled=placeEnabled&&_selected?.CanSpawn==true;
-                if(Button(new Rect(x+rightW-18-146,top+168,146,38),"Выбрать место…",_violetButton))BeginPlacement(_selected,_quantity);
+                if(Button(new Rect(x+placeX,top+168,placeW,rowH),"Выбрать место…",_violetButton))BeginPlacement(_selected,_quantity);
                 GUI.enabled=placeEnabled;
                 _quantity=SafetyPolicy.SpawnCount(Mathf.RoundToInt(Slider(2,new Rect(x+18,top+215,rightW-36,30),_quantity,1,25)));
                 int[] counts={1,5,10,25};float width=(rightW-36-18)/4;
@@ -1768,7 +1835,11 @@ internal sealed partial class ToolkitUi
             }
             bool enabled=GUI.enabled;GUI.enabled=enabled&&_selected?.CanSpawn==true&&!_app.Actors.GordoSpawnPending;
             if(Button(new Rect(x+18,top+330,rightW-36,46),gordo?"Разместить Гордо":"Создать перед камерой",_accentButton))
-            {var entry=_selected;int count=gordo?1:_quantity;_app.Queue("spawn",()=>_app.Actors.Spawn(entry,count));}
+            {
+                int spawnFrame=Time.frameCount;float spawnTime=Time.unscaledTime;
+                if(PointerPressPolicy.AllowSpawnTrigger(_lastUiSpawnFrame,_lastUiSpawnTime,spawnFrame,spawnTime))
+                {_lastUiSpawnFrame=spawnFrame;_lastUiSpawnTime=spawnTime;var entry=_selected;int count=gordo?1:_quantity;_app.Queue("spawn",()=>_app.Actors.Spawn(entry,count));}
+            }
             GUI.enabled=enabled&&!_app.Actors.GordoSpawnPending;
             if(Button(new Rect(x+18,top+388,rightW-36,42),"Очистить созданное ("+_app.Actors.OwnedCount+")",_button))_app.Queue("cleanup owned",_app.Actors.Cleanup);
             float hintY=top+486;bool chickenArmed=_chickenArm>Time.unscaledTime;
@@ -1936,9 +2007,13 @@ internal sealed partial class ToolkitUi
             for(int i=0;i<4;i++)if(Button(new Rect(18+(i%2)*(half+8),280+(i/2)*52,half,42),times[i],_button))
             {_hour=hours[i];float h=_hour;_app.Queue("set time",()=>world.SetHour(h));}
             Hint(new Rect(18,396,left-36,44),"Только вперёд · таймеры сохраняются",_small);
-            L.Label(new Rect(rightX+18,14,right-236,38),"Погода",_heading);
+            L.Label(new Rect(rightX+18,14,ClassicIslandBridge.IsAvailable?right-452:right-236,38),"Погода",_heading);
+            if(ClassicIslandBridge.IsAvailable&&Button(new Rect(rightX+right-430,12,212,36),"Остров Классики…",_accentButton)){ShowClassicIslandForTest();return;}
             if(Button(new Rect(rightX+right-210,12,192,36),"Режиссёр сцены…",_violetButton)){ShowStageDirectorForTest();return;}
-            L.Label(new Rect(rightX+18,56,right-36,42),world.ZoneName,_muted);
+            if(_app.Map.HasPlayerPosition&&ClassicIslandBridge.TryGetActiveBiomeTitle(_app.Map.PlayerPosition,out string worldIslandBiome))
+                L.Label(new Rect(rightX+18,56,right-36,42),RawContent(Ellipsize(Loc.T("Остров Классики")+" · "+worldIslandBiome,right-36,_muted)),_muted);
+            else
+                L.Label(new Rect(rightX+18,56,right-36,42),world.ZoneName,_muted);
             string[] ids={"clear","rain","thunder","slime","pollen","wind","lava","solar"};
             string[] roles={"WeatherClear","WeatherRain","WeatherThunder","WeatherSlime","WeatherPollen","WeatherWind","WeatherLava","WeatherSolar"};
             float bw=(right-44)/2;
@@ -2118,7 +2193,7 @@ internal sealed partial class ToolkitUi
             float kx=20+nameW+8,rx=kx+keyW+8,rw=col-20-rx;
             if(hotkey!=null)
             {
-                L.Label(new Rect(20,keyRow,nameW,rowH),"Клавиша меню",_muted);
+                SingleLineLabel(new Rect(20,keyRow,nameW,rowH),"Клавиша меню",true);
                 if(Button(new Rect(kx,keyRow,keyW,rowH),hotkey.Capturing?"Нажмите клавишу…":hotkey.Display+"  ·  изменить…",hotkey.Capturing?_selectedButton:_button))
                 {if(hotkey.Capturing)hotkey.CancelCapture();else{keys?.CancelCapture();CreatorScreenshotTools.Instance?.CancelCapture();hotkey.StartCapture();}}
                 GUI.enabled=enabled&&!hotkey.IsDefault&&!hotkey.Capturing;
@@ -2129,7 +2204,7 @@ internal sealed partial class ToolkitUi
                 for(int i=0;i<ActionHotkeyPolicy.Count;i++)
                 {
                     float y=keyRow+(i+1)*stride;bool mine=keys.Capturing==i;string key=keys.Key(i);
-                    L.Label(new Rect(20,y,nameW,rowH),ActionHotkeyPolicy.Titles[i],_muted);
+                    SingleLineLabel(new Rect(20,y,nameW,rowH),ActionHotkeyPolicy.Titles[i],true);
                     string caption=mine?"Нажмите клавишу…":key==null?"Назначить…":keys.Blocked(i)?keys.Display(i)+" · занята меню":keys.Display(i)+"  ·  изменить…";
                     if(Button(new Rect(kx,y,keyW,rowH),caption,mine?_selectedButton:_button))
                     {if(mine)keys.CancelCapture();else keys.StartCapture(i);}
@@ -2150,7 +2225,7 @@ internal sealed partial class ToolkitUi
             {
                 if(Button(new Rect(x+20,top+56,lw,40),cap.ZoomEnabled?"Плавный зум: ВКЛ":"Плавный зум: ВЫКЛ",cap.ZoomEnabled?_selectedButton:_button))
                 {bool on=!cap.ZoomEnabled;_app.Queue("smooth zoom",()=>cap.SetZoom(on));}
-                L.Label(new Rect(x+20,top+104,120,36),"Клавиша",_muted);
+                SingleLineLabel(new Rect(x+20,top+104,120,36),"Клавиша",true);
                 int zoomKey=NavigationChoice(new Rect(x+140,top+104,lw-120,36),CapturePolicy.ZoomKeys,cap.ZoomKey);
                 if(zoomKey>=0&&zoomKey!=cap.ZoomKey)cap.SetZoomKey(zoomKey);
                 Hint(new Rect(x+20,top+144,lw,28),cap.ZoomKey==4?"M4 — боковая кнопка мыши · сила зума — во вкладке «Съёмка».":"Держите клавишу — приближение · сила зума — во вкладке «Съёмка».",_small);
@@ -2504,6 +2579,42 @@ internal sealed partial class ToolkitUi
                     }
                 }
                 if(repaint){MapOwnDrawnForTest=ownDrawn;MapShownCoveredForTest=shownCovered;}
+                // 0.10.1: show the Conservatory Ancient Portal marker on the Conservatory map page.
+                bool portalHovered=false;Vector2 portalHoverPos=default;
+                if(ClassicIslandBridge.IsAvailable)
+                {
+                    var hostGroup=map.GroupNamed(ClassicIslandBridge.HostSceneGroup);
+                    if(hostGroup!=null&&map.MapForGroup(hostGroup)==map.Ui.CurrentMapDefinition)
+                    {
+                        var portalDest=ClassicIslandPolicy.FindById(ClassicIslandBridge.Snapshot,"portal");
+                        Vector3 pPos=portalDest!=null?new Vector3(portalDest.X,portalDest.Y,portalDest.Z):ClassicIslandBridge.ConservatoryPortalPosition;
+                        if(pPos!=Vector3.zero)
+                        {
+                            Vector2 px=origin+dx*pPos.x+dz*pPos.z;
+                            Vector2 p2=new(px.x/_scale,(Screen.height-px.y)/_scale);
+                            if(p2.x>=28&&p2.x<=sw-28&&p2.y>=100&&p2.y<=sh-100&&!AnyContains(overlayExclusions,p2)&&!AnyContains(nativeMarkerExclusions,p2))
+                            {
+                                float icon=Mathf.Max(map.MarkerSize,24f),half=icon*.5f;
+                                Rect hit=new(p2.x-half-2,p2.y-half-2,icon+4,icon+4);
+                                if(!hadCapsule||!capsuleBounds.Overlaps(hit))
+                                {
+                                    if(repaint)map.MarkerHitRects.Add(new Rect(hit.x*_scale,hit.y*_scale,hit.width*_scale,hit.height*_scale));
+                                    markerBoxes.Add(hit);
+                                    bool ph=CanHover(hit);
+                                    float pOff=HoverOffset(hit,ph,ph&&Mouse.current!=null&&Mouse.current.leftButton.isPressed);
+                                    Rect pRect=HoverChildRect(hit,new Rect(p2.x-half,p2.y-half,icon,icon),pOff);
+                                    Dot(new Rect(pRect.x-3,pRect.y-3,pRect.width+6,pRect.height+6),Color.white);
+                                    Dot(pRect,new Color(.20f,.88f,.78f,1f));
+                                    var ps=map.Icons.Category("Телепорты");
+                                    if(ps!=null)DrawSprite(new Rect(pRect.x+2,pRect.y+2,pRect.width-4,pRect.height-4),ps);
+                                    else L.Label(pRect,RawContent("P"),_explorerPillTextWhite);
+                                    if(hit.Contains(Pointer())){portalHovered=true;portalHoverPos=p2;}
+                                    if(Pressed(hit))_app.Queue("classic island from map",()=>{map.CloseNative();ShowClassicIslandForTest();_app.Input.OpenAfterNativeClose();});
+                                }
+                            }
+                        }
+                    }
+                }
                 // Place labels in nearby free space, not underneath the marker layer.
                 var labelBoxes=new List<Rect>();
                 foreach(var zone in map.ZoneLabels())
@@ -2540,6 +2651,20 @@ internal sealed partial class ToolkitUi
                     foreach(var r in nativeChrome)_mapTipObstacles.Add(new MapShieldPolicy.Box(r.x,r.y,r.width,r.height));
                     Rect tip=R(MapChromePolicy.TipPlace(hoverPos.x,hoverPos.y,_mapTipWidth,MapChromePolicy.TipHeight,sw,sh,_mapTipObstacles));
                     MapTipDraw(tip,hoverPoint);
+                }
+                else if(portalHovered)
+                {
+                    string pt=Loc.T("Древний портал (Оранжерея)"),psub=Loc.T("Остров Классики · открыть быстрый телепорт");
+                    float pw=Mathf.Clamp(Mathf.Max(AtlasTextWidth(pt,_mapTipTitle),AtlasTextWidth(psub,_mapTipSub))+32f,220f,390f);
+                    _mapTipObstacles.Clear();
+                    if(hadCapsule)_mapTipObstacles.Add(new MapShieldPolicy.Box(capsuleBounds.x,capsuleBounds.y,capsuleBounds.width,capsuleBounds.height));
+                    foreach(var r in overlayChrome)_mapTipObstacles.Add(new MapShieldPolicy.Box(r.x,r.y,r.width,r.height));
+                    foreach(var r in nativeChrome)_mapTipObstacles.Add(new MapShieldPolicy.Box(r.x,r.y,r.width,r.height));
+                    Rect tip=R(MapChromePolicy.TipPlace(portalHoverPos.x,portalHoverPos.y,pw,MapChromePolicy.TipHeight,sw,sh,_mapTipObstacles));
+                    Color saved=GUI.color;GUI.color=new Color(.11f,.15f,.18f,.95f);
+                    try{DrawRoundedSurface(tip,_card.normal.background,12f);}finally{GUI.color=saved;}
+                    L.Label(new Rect(tip.x+14,tip.y+7,tip.width-28,22),RawContent(pt),_mapTipTitle);
+                    L.Label(new Rect(tip.x+14,tip.y+29,tip.width-28,20),RawContent(psub),_mapTipSub);
                 }
                 _hoverCapsule=hoveredCapsule;
             }

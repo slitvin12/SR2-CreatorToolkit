@@ -120,10 +120,12 @@ internal sealed partial class MapTools
         catch{_readDrones.Clear();}
         if(before!=_filledSlots.Count+_readDrones.Count*7919){_stateVersion++;_nextProgress=0;}
     }
-    // "slot:a,slot:b": done when every native puzzle slot of the object is filled.
+    // "slot:a,slot:b": done when every native puzzle slot of the object is filled; "ci-node:<id>" reads ClassicIslandMap.
     internal bool StateDone(Point point)
     {
         if(string.IsNullOrEmpty(point?.StateKey))return false;
+        if(ClassicIslandPolicy.IsMapNodeStateKey(point.StateKey))
+            return ClassicIslandBridge.IsNodeUnlocked(ClassicIslandPolicy.MapNodeIdFromStateKey(point.StateKey));
         foreach(string part in point.StateKey.Split(','))
         {
             if(!part.StartsWith("slot:",StringComparison.Ordinal))return false;

@@ -18,7 +18,7 @@ internal static class ModInterop
     private static float _next = float.MinValue, _nextLog;
     private static int _logs;
     private static bool _custom;
-    private static bool _slimeMap, _slimeFps;
+    private static bool _slimeMap, _slimeFps, _classicSlimes;
     private static List<ModInteropPolicy.Known> _detected = new();
 
     internal static string Summary { get; private set; } = "pending";
@@ -30,6 +30,7 @@ internal static class ModInterop
     // SlimeFPS alike). First-party split mods, not third-party Nexus entries: kept out of Policy.All.
     internal static bool SlimeMapPresent { get { Refresh(false); return _slimeMap; } }
     internal static bool SlimeFpsPresent { get { Refresh(false); return _slimeFps; } }
+    internal static bool ClassicSlimesPresent { get { Refresh(false); return _classicSlimes; } }
 
     internal static void Configure(ToolkitMod app) => _app = app;
 
@@ -64,6 +65,7 @@ internal static class ModInterop
             string self = Assembly.GetExecutingAssembly().GetName().Name;
             _slimeMap = ModInteropPolicy.SplitPresent(names, "slimemap", self);
             _slimeFps = ModInteropPolicy.SplitPresent(names, "slimefps", self);
+            _classicSlimes = ModInteropPolicy.SplitPresent(names, "classicslimes", self);
             var owners = new List<string>();
             try
             {

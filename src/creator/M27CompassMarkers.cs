@@ -46,6 +46,8 @@ internal sealed class CompassMarkerTools
         internal Vector3 Position;
         internal MapTools.Point Point;
         internal string Reference;
+        internal bool ClassicIsland;
+        internal Color CustomTint=Color.white;
     }
     private const float VerifySeconds=5f,StyleSeconds=1f,StyleRetrySeconds=.1f,BarSearchSeconds=5f;
     private const int MaxRadarHits=32,MaxReRegistrations=40,MaxStyleRetries=60,MaxInstances=256;
@@ -192,6 +194,8 @@ internal sealed class CompassMarkerTools
             int priority=ghost?M29CompassPolicy.GhostPriority(ghosts,point==pinned):own?M28CompassIconPolicy.OwnPriority:Important(point.Category)?2:3;
             Offer(Key(point),priority,point.Position,origin,point,null,ghost?M29CompassPolicy.GhostLayer:point.Category);
         }
+        // 0.10.1: Classic Island biome pins (while on-island) and Conservatory Ancient Portal pin (in Conservatory).
+        OfferClassicIsland(group,origin,range);
         // Every layer with a target in range gets a marker before any layer gets a second one.
         var picked=M29CompassPolicy.Pick(_candidates,max,range);
         _keep.Clear();
@@ -236,6 +240,39 @@ internal sealed class CompassMarkerTools
         _targets[key]=new Target{Position=position,Point=point,Reference=reference};
         _candidates.Add(new M29CompassPolicy.Candidate(key,layer,priority,distance));
     }
+    private void OfferClassicIsland(SceneGroup group,Vector3 origin,float range)
+    {
+        if(!ClassicIslandBridge.IsAvailable||group==null)return;
+        if(!string.Equals(group.name,ClassicIslandBridge.HostSceneGroup,StringComparison.OrdinalIgnoreCase))return;
+        var dests=ClassicIslandBridge.Destinations;
+        if(dests.Count==0)return;
+        if(ClassicIslandBridge.IsNearPlayer(origin))
+        {
+            for(int i=0;i<dests.Count;i++)
+            {
+                var d=dests[i];
+                if(d.IsPortal)continue;
+                string key="ci|"+d.Id;
+                if(_targets.ContainsKey(key))continue;
+                var pos=new Vector3(d.X,d.Y,d.Z);
+                float dx=pos.x-origin.x,dz=pos.z-origin.z;
+                float dist=Mathf.Sqrt(dx*dx+dz*dz);
+                _targets[key]=new Target{Position=pos,ClassicIsland=true,CustomTint=ClassicIslandBridge.AccentOf(d)};
+                // Priority 0 ensures all 6 Classic Island biome markers stay visible across the 640 m island.
+                _candidates.Add(new M29CompassPolicy.Candidate(key,"Остров Классики",0,dist));
+            }
+            return;
+        }
+        var portal=ClassicIslandPolicy.FindById(ClassicIslandBridge.Snapshot,"portal");
+        Vector3 pPos=portal!=null?new Vector3(portal.X,portal.Y,portal.Z):ClassicIslandBridge.ConservatoryPortalPosition;
+        if(pPos==Vector3.zero)return;
+        float pdx=pPos.x-origin.x,pdz=pPos.z-origin.z;
+        float pdist=Mathf.Sqrt(pdx*pdx+pdz*pdz);
+        float maxDist=Math.Max(range,ClassicIslandPolicy.ConservatoryPortalCompassMaxRange);
+        if(pdist>maxDist||_targets.ContainsKey("ci|portal"))return;
+        _targets["ci|portal"]=new Target{Position=pPos,ClassicIsland=true,CustomTint=new Color(.20f,.88f,.78f,1f)};
+        _candidates.Add(new M29CompassPolicy.Candidate("ci|portal","Остров Классики",0,pdist));
+    }
     // Phantom route drones (route anchors and live component drones) form their own compass layer.
     private static bool Ghost(MapTools.Point point)=>point.Category=="Дроны"&&NativeIconPolicy.GhostDrone(point.Id,null);
     internal int LayersInRange{get;private set;}
@@ -276,6 +313,12 @@ internal sealed class CompassMarkerTools
     private void Display(MapTools map,Target target,out Sprite sprite,out Color tint)
     {
         sprite=null;tint=Color.white;
+        if(target.ClassicIsland)
+        {
+            sprite=map.Icons.Category("Телепорты")??map.Icons.Role("Atlas")??map.Icons.Category(CustomWaypointTools.Category);
+            tint=target.CustomTint;
+            return;
+        }
         var point=target.Point;
         if(point==null){sprite=CatalogIcon(target.Reference);return;}
         if(point.Category==CustomWaypointTools.Category)

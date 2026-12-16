@@ -85,21 +85,50 @@ internal sealed partial class ToolkitUi
     private static string AtlasCut(string text,int max)=>string.IsNullOrEmpty(text)||text.Length<=max?text??"":text.Substring(0,max-1).TrimEnd()+"…";
 
     // One tab row for every explorer section; «Открыть атлас» stays on the right.
+    private readonly float[] _explorerTabNeed = new float[5];
+    private readonly float[] _explorerTabWidths = new float[5];
     private void ExplorerNavigation(float width)
     {
-        float trackW=width-262;
+        bool island = ClassicIslandBridge.IsAvailable;
+        float openW = island ? 204f : 250f;
+        float trackW = width - openW - 12f;
         L.Box(new Rect(0,0,trackW,50),GUIContent.none,_card);
-        int count=ExplorerSections.Length;float part=(trackW-12-6*(count-1))/count;
+        int count=ExplorerSections.Length + (island ? 1 : 0);
         _app.Custom?.EnsureLoaded();
-        for(int i=0;i<count;i++)
+        if (!island)
         {
-            string role=i switch{0=>"Atlas",1=>"MyMarkers",2=>"Radar",_=>"Navigation"};
-            int badge=i==1?_app.Custom?.Records.Count??0:0;
-            if(ExplorerTab(new Rect(6+i*(part+6),5,part,40),ExplorerSections[i],role,_explorerSection==i,badge))
-            {_explorerSection=i;ClearInteraction();}
+            float part=(trackW-12-6*(count-1))/count;
+            for(int i=0;i<count;i++)
+            {
+                string role=i switch{0=>"Atlas",1=>"MyMarkers",2=>"Radar",_=>"Navigation"};
+                int badge=i==1?_app.Custom?.Records.Count??0:0;
+                if(ExplorerTab(new Rect(6+i*(part+6),5,part,40),ExplorerSections[i],role,_explorerSection==i,badge))
+                {_explorerSection=i;ClearInteraction();}
+            }
+        }
+        else
+        {
+            for (int i = 0; i < count; i++)
+            {
+                string label = i < ExplorerSections.Length ? ExplorerSections[i] : "Остров Классики";
+                int badge = i == 1 ? _app.Custom?.Records.Count ?? 0 : 0;
+                _explorerTabNeed[i] = 44f + AtlasTextWidth(label, _atlasGroupText) + (badge > 0 ? 8f + AtlasBadgeWidth(badge) : 0f);
+            }
+            UiThemePolicy.TabWidths(_explorerTabNeed, trackW - 12f, 6f, _explorerTabWidths);
+            float x = 6f;
+            for (int i = 0; i < count; i++)
+            {
+                string label = i < ExplorerSections.Length ? ExplorerSections[i] : "Остров Классики";
+                string role = i switch { 0 => "Atlas", 1 => "MyMarkers", 2 => "Radar", 3 => "Navigation", _ => "ClassicIsland" };
+                int badge = i == 1 ? _app.Custom?.Records.Count ?? 0 : 0;
+                float w = _explorerTabWidths[i];
+                if (ExplorerTab(new Rect(x, 5, w, 40), label, role, _explorerSection == i, badge))
+                { _explorerSection = i; ClearInteraction(); }
+                x += w + 6f;
+            }
         }
         bool enabled=GUI.enabled;GUI.enabled=enabled&&!_app.Map.Busy;
-        if(Button(new Rect(width-250,3,250,44),"Открыть атлас",_accentButton))_app.Queue("open atlas",_app.Map.Open);
+        if(Button(new Rect(width-openW,3,openW,44),"Открыть атлас",_accentButton))_app.Queue("open atlas",_app.Map.Open);
         GUI.enabled=enabled;
     }
     private bool ExplorerTab(Rect rect,string text,string role,bool selected,int badge)
@@ -109,7 +138,7 @@ internal sealed partial class ToolkitUi
         if(selected)clicked=Button(rect,GUIContent.none,_selectedButton);
         else{HoverHalo(rect,UiThemePolicy.JellyRadius(rect.width,rect.height));clicked=Pressed(rect);}
         float offset=selected?HoverOffset(rect,hovered,hovered&&Mouse.current!=null&&Mouse.current.leftButton.isPressed):0f;
-        var sprite=_app.Map.Icons.Role(role);
+        var sprite=role=="ClassicIsland"?(_app.Map.Icons.Category("Телепорты")??_app.Map.Icons.Role("Atlas")):_app.Map.Icons.Role(role);
         float textW=AtlasTextWidth(text,_atlasGroupText);
         float total=(sprite!=null?36:0)+textW+(badge>0?8+AtlasBadgeWidth(badge):0);
         float x=Mathf.Max(rect.x+4,rect.center.x-total*.5f);
@@ -130,10 +159,11 @@ internal sealed partial class ToolkitUi
         try
         {
             var map=_app.Map;
+            if(_explorerSection==4&&!ClassicIslandBridge.IsAvailable)_explorerSection=0;
             ExplorerNavigation(area.width);
             if(_explorerSection!=0)
             {
-                // 0.8.1 (mockups 02-04): «Мои метки», «Радар», «Навигация» under the shared tab row.
+                // 0.8.1 (mockups 02-04): «Мои метки», «Радар», «Навигация» (+ 0.10.1 «Остров Классики») under the shared tab row.
                 ExplorerPage(area.width,area.height);
                 return;
             }
@@ -609,6 +639,12 @@ internal sealed partial class ToolkitUi
         L.Box(rect,GUIContent.none,_card);
         if(selected==null)
         {
+            if(ClassicIslandBridge.IsAvailable)
+            {
+                L.Label(new Rect(rect.x+20,rect.y+14,rect.width-40,30),"Выберите метку в списке.",_muted);
+                DrawAtlasClassicIslandCard(rect);
+                return;
+            }
             L.Label(new Rect(rect.x+22,rect.y+22,rect.width-44,140),DetailedHelp?
                 "Выберите метку в списке.\nГруппы и чипы сверху включают слои: включённое видно здесь, на карте, на мини-карте и в компасе.":
                 "Выберите метку в списке.",_muted);

@@ -28,7 +28,7 @@ internal sealed partial class ToolkitUi
         L.Label(new Rect(20, 92, lw, 34), "Угол обзора (FOV)", _heading);
         if (Button(new Rect(20, 132, lw, 40), cap.CustomFov ? "Свой угол обзора: ВКЛ" : "Свой угол обзора: ВЫКЛ", cap.CustomFov ? _selectedButton : _button))
         { bool on = !cap.CustomFov; _app.Queue("camera fov", () => cap.SetCustomFov(on)); }
-        L.Label(new Rect(20, 184, 132, 34), "FOV " + cap.FovValue.ToString("0") + "°", _muted);
+        SingleLineLabel(new Rect(20, 182, 134, 36), "FOV " + cap.FovValue.ToString("0") + "°", true);
         float fov = Slider(63, new Rect(160, 187, lw - 140, 28), cap.FovValue, CapturePolicy.MinFov, CapturePolicy.MaxFov);
         if (Math.Abs(fov - cap.FovValue) > .01f) cap.SetFov(fov);
         if (cap.CustomFov) L.Label(new Rect(20, 226, lw, 58), "Камера: " + cap.CameraFov.ToString("0") + "°" + (DetailedHelp ? " · зум и эффекты игры считаются от вашего угла." : ""), _muted);
@@ -39,10 +39,10 @@ internal sealed partial class ToolkitUi
         L.Label(new Rect(x + 20, 92, lw, 34), "Плавный зум", _heading);
         if (Button(new Rect(x + 20, 132, lw, 40), cap.ZoomEnabled ? "Плавный зум: ВКЛ" : "Плавный зум: ВЫКЛ", cap.ZoomEnabled ? _selectedButton : _button))
         { bool on = !cap.ZoomEnabled; _app.Queue("smooth zoom", () => cap.SetZoom(on)); }
-        L.Label(new Rect(x + 20, 182, 132, 34), "Клавиша", _muted);
+        SingleLineLabel(new Rect(x + 20, 180, 134, 36), "Клавиша", true);
         int key = NavigationChoice(new Rect(x + 160, 182, lw - 140, 34), CapturePolicy.ZoomKeys, cap.ZoomKey);
         if (key >= 0 && key != cap.ZoomKey) cap.SetZoomKey(key);
-        L.Label(new Rect(x + 20, 224, 132, 34), "Зум ×" + cap.ZoomFactor.ToString("0.#"), _muted);
+        SingleLineLabel(new Rect(x + 20, 222, 134, 36), "Зум ×" + cap.ZoomFactor.ToString("0.#"), true);
         float zoom = Slider(64, new Rect(x + 160, 227, lw - 140, 28), cap.ZoomFactor, CapturePolicy.MinZoom, CapturePolicy.MaxZoom);
         if (Math.Abs(zoom - cap.ZoomFactor) > .01f) cap.SetZoomFactor(zoom);
         Hint(new Rect(x + 20, 258, lw, 30), cap.ZoomKey == 4 ? "M4 — боковая кнопка мыши. Держите — приближение." : "Держите клавишу — приближение, отпустите — назад.");
@@ -54,7 +54,7 @@ internal sealed partial class ToolkitUi
             cap.SetShowFps(!cap.ShowFps);
         int corner = NavigationChoice(new Rect(20, 404, lw, 34), FpsCornerTitles, cap.FpsCorner);
         if (corner >= 0 && corner != cap.FpsCorner) cap.SetFpsCorner(corner);
-        if (cap.ShowFps) L.Label(new Rect(20, 442, lw, 28), cap.FpsText + " · виден и в меню игры", _muted);
+        if (cap.ShowFps) SingleLineLabel(new Rect(20, 440, lw, 30), cap.FpsText + " · виден и в меню игры", true);
         else Hint(new Rect(20, 442, lw, 28), "Кадры в секунду и время кадра в углу экрана.");
 
         // Background FPS limit.
@@ -64,7 +64,7 @@ internal sealed partial class ToolkitUi
             cap.SetBackgroundLimit(!cap.BackgroundLimit);
         int rate = NavigationChoice(new Rect(x + 20, 404, lw, 34), BackgroundTitles, Array.IndexOf(CapturePolicy.BackgroundRates, cap.BackgroundFps));
         if (rate >= 0) cap.SetBackgroundFps(CapturePolicy.BackgroundRates[rate]);
-        if (cap.Limiting) L.Label(new Rect(x + 20, 442, lw, 28), "Сейчас ограничено: " + cap.BackgroundFps + " FPS", _muted);
+        if (cap.Limiting) SingleLineLabel(new Rect(x + 20, 440, lw, 30), "Сейчас ограничено: " + cap.BackgroundFps + " FPS", true);
         else Hint(new Rect(x + 20, 442, lw, 28), "Alt+Tab — меньше нагрузки; в игре — как было.");
 
         // Smooth physics.

@@ -420,6 +420,12 @@ internal sealed class ActorTools
         return dynDef;
     }
 
+    private static GameObject InstantiateFromModel(ActorModel model)
+    {
+        var existing=model.GetGameObject();
+        return existing!=null&&!existing.WasCollected?existing:InstantiationHelpers.InstantiateActorFromModel(model);
+    }
+
     // Batch is committed to ownership only after every native variant verifies.
     // On failure roll back the in-flight actor AND earlier actors in this batch.
     private void SpawnRadiant(Entry entry,SceneContext ctx,TeleportablePlayer player,Camera cam,int count,Vector3 origin,Vector3[] placed=null,float yaw=0f)
@@ -437,7 +443,7 @@ internal sealed class ActorTools
                 Vector3 offset=placed!=null?placed[i]-origin:count==1?Vector3.zero:cam.transform.right*((i%5-2)*0.28f)+Vector3.up*(i/5*0.22f);
                 currentModel=ctx.GameModel.InstantiateActorModel(definition,player.SceneGroup,origin+offset,placed!=null?Quaternion.Euler(0f,yaw,0f):Quaternion.identity);
                 if(currentModel==null)throw new InvalidOperationException("Не удалось создать лучистый ActorModel.");
-                currentObject=currentModel.GetGameObject()??InstantiationHelpers.InstantiateActorFromModel(currentModel);
+                currentObject=InstantiateFromModel(currentModel);
                 if(currentObject==null)throw new InvalidOperationException("Не удалось создать лучистый актор.");
                 var components=currentObject.GetComponents<SlimeRadiant>();
                 if(components==null||components.Length!=1||components[0]==null)
@@ -543,7 +549,7 @@ internal sealed class ActorTools
             GameObject go;
             try
             {
-                go = model.GetGameObject() ?? InstantiationHelpers.InstantiateActorFromModel(model);
+                go = InstantiateFromModel(model);
                 if (go == null) throw new InvalidOperationException("Не удалось создать актор: " + entry.Name);
             }
             catch
@@ -674,7 +680,7 @@ internal sealed class ActorTools
             GameObject go;
             try
             {
-                go=model.GetGameObject()??InstantiationHelpers.InstantiateActorFromModel(model);
+                go=InstantiateFromModel(model);
                 if(go==null)throw new InvalidOperationException("Не удалось создать актор: "+entry.Name);
             }
             catch
@@ -836,7 +842,7 @@ internal sealed class ActorTools
         if(model==null)throw new InvalidOperationException("Owned actor fixture model was not registered.");
         try
         {
-            var go=model.GetGameObject()??InstantiationHelpers.InstantiateActorFromModel(model);
+            var go=InstantiateFromModel(model);
             if(go==null)throw new InvalidOperationException("Owned actor fixture object was not instantiated.");
             _owned.Add(go);return go;
         }

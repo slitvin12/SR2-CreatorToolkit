@@ -184,6 +184,7 @@ internal sealed partial class MapTools
     private float _supplementGordosAt=-1f,_nextGordoCountCheck;
     private IntPtr _lastGordoSceneGroup;
     private int _lastAllGordosCount=-1;
+    private int _classicNodesVersion=-1;
     private CinemaTools.Waypoint _origin,_return;
     internal MapTools(ToolkitMod app){_app=app;Icons=new NativeIconTools(app);}
 
@@ -220,9 +221,11 @@ internal sealed partial class MapTools
            _shieldPage!=(Ui.CurrentMapDefinition?.Pointer??IntPtr.Zero)||
            _shieldWidth!=Screen.width||_shieldHeight!=Screen.height||Time.frameCount>_shieldLastFrame+1)ClearShields();
         if(_transit!=0)TickTransit();
+        ClassicIslandBridge.Tick();
         if(!_app.Ready){OpenNativeInputGate();return;}
         Capsules.Tick();
         if(_indexedSession!=_app.Session)RefreshIndex();
+        if(ClassicIslandBridge.NodesVersion!=_classicNodesVersion)SyncClassicIslandMapNodes();
         if(Time.unscaledTime>=_nextGordoCountCheck)
         {
             _nextGordoCountCheck=Time.unscaledTime+0.5f;
@@ -444,7 +447,44 @@ internal sealed partial class MapTools
         foreach(var ids in Points.Where(p=>p.Category=="Капсулы").GroupBy(p=>p.Id,StringComparer.Ordinal))
             if(ids.Select(p=>p.GroupName).Distinct(StringComparer.Ordinal).Skip(1).Any())_ambiguousPodIds.Add(ids.Key);
         _indexedSession=_app.Session;
+        SyncClassicIslandMapNodes();
         RefreshOpenedPods();RefreshGordos();ResetGhostRouteStates();
+    }
+    private void SyncClassicIslandMapNodes()
+    {
+        _classicNodesVersion=ClassicIslandBridge.NodesVersion;
+        string selectedId=Selected!=null&&ClassicIslandPolicy.IsMapNodeStateKey(Selected.StateKey)?Selected.Id:null;
+        int removed=Points.RemoveAll(p=>p!=null&&ClassicIslandPolicy.IsMapNodeStateKey(p.StateKey));
+        int added=0;
+        if(ClassicIslandBridge.IsAvailable)
+        {
+            var nodes=ClassicIslandBridge.MapNodes;
+            if(nodes.Count>0)
+            {
+                var hostGroup=GroupNamed(ClassicIslandBridge.HostSceneGroup);
+                for(int i=0;i<nodes.Count;i++)
+                {
+                    var node=nodes[i];
+                    var point=new Point
+                    {
+                        Id=ClassicIslandPolicy.MapNodeIdPrefix+node.Id,
+                        Category="Ноды карты",
+                        Name=ClassicIslandPolicy.MapNodeTitleKeyFor(node,!Loc.English),
+                        GroupName=ClassicIslandBridge.HostSceneGroup,
+                        Group=hostGroup,
+                        Position=new Vector3(node.X,node.Y,node.Z),
+                        ExactHeight=true,
+                        AllowNearbyLanding=true,
+                        StateKey=ClassicIslandPolicy.MapNodeStatePrefix+node.Id,
+                        Detail="Узел карты Острова Классики · откройте клавишей E на острове, чтобы снять туман на карте (M)."
+                    };
+                    Points.Add(point);added++;
+                    if(selectedId!=null&&point.Id==selectedId)Selected=point;
+                }
+            }
+        }
+        if(selectedId!=null&&(Selected==null||!Points.Contains(Selected)))Selected=null;
+        if(removed>0||added>0){_stateVersion++;_filterResult=null;_nextChipCounts=0;_nextProgress=0;}
     }
     // Extra layers: exact game-data positions (catalog-gated) plus a few wiki estimates.
     internal string FandomStatus {get;private set;}="";
@@ -556,7 +596,7 @@ internal sealed partial class MapTools
     }
     internal void InvalidateScene()
     {
-        _supplementGordosAt=-1f;_nextGordoCountCheck=0f;_lastGordoSceneGroup=IntPtr.Zero;_lastAllGordosCount=-1;
+        _supplementGordosAt=-1f;_nextGordoCountCheck=0f;_lastGordoSceneGroup=IntPtr.Zero;_lastAllGordosCount=-1;_classicNodesVersion=-1;
         Capsules.InvalidateScene();Icons.RequestRebind();Sources.InvalidateScene();
         ResetGordos();
         _sourceSnapshot=null;_sourceMaps.Clear();_nextSourceMaps=0;
@@ -567,6 +607,7 @@ internal sealed partial class MapTools
     internal Point NearestUnopenedCapsule()
     {
         if(_indexedSession!=_app.Session)RefreshIndex();
+        if(ClassicIslandBridge.NodesVersion!=_classicNodesVersion)SyncClassicIslandMapNodes();
         RefreshOpenedPods();
         var motor=_app.Context.Player.GetComponentInChildren<SRCharacterController>(true)?.Motor;
         var group=_app.Context.Player.GetComponentInChildren<TeleportablePlayer>(true)?.SceneGroup;
@@ -774,6 +815,7 @@ internal sealed partial class MapTools
     internal string ZoneTitleFor(Point point)
     {
         if(point==null)return null;
+        if(ClassicIslandPolicy.IsMapNodeStateKey(point.StateKey))return Loc.T("Остров Классики");
         if(!_zoneTitlesLoaded)LoadZoneTitles();
         string title;
         if(!string.IsNullOrEmpty(point.Id)&&(ZoneTitleByPoint.TryGetValue(point.Id,out title)||SavedZoneByPoint.TryGetValue(point.Id,out title)))return title;
@@ -1264,6 +1306,11 @@ internal sealed partial class MapTools
     internal void RequestTeleport(Point point)
     {
         if(Busy||point?.Group==null)throw new InvalidOperationException("Телепорт недоступен: нет целевой игровой сцены или переход уже выполняется.");
+        if(ClassicIslandPolicy.IsMapNodeStateKey(point.StateKey))
+        {
+            string nodeId=ClassicIslandPolicy.MapNodeIdFromStateKey(point.StateKey);
+            if(ClassicIslandBridge.TryTeleportToMapNode(_app,nodeId,DisplayName(point)))return;
+        }
         if(!float.IsFinite(point.Position.x)||!float.IsFinite(point.Position.y)||!float.IsFinite(point.Position.z))throw new InvalidOperationException("Невалидные координаты карты.");
         var player=_app.Context.Player.GetComponentInChildren<TeleportablePlayer>(true);
         var motor=_app.Context.Player.GetComponentInChildren<SRCharacterController>(true)?.Motor;
@@ -1524,7 +1571,8 @@ internal sealed partial class MapTools
     }
     internal void Reset()
     {
-        _supplementGordosAt=-1f;_nextGordoCountCheck=0f;_lastGordoSceneGroup=IntPtr.Zero;_lastAllGordosCount=-1;
+        _supplementGordosAt=-1f;_nextGordoCountCheck=0f;_lastGordoSceneGroup=IntPtr.Zero;_lastAllGordosCount=-1;_classicNodesVersion=-1;
+        ClassicIslandBridge.Reset();
         Sources.InvalidateSession();_sourceSnapshot=null;_sourceMaps.Clear();_nextSourceMaps=0;
         _flightUiDiscoveryAttempted=false;ResetGordos();
         Icons.Reset();

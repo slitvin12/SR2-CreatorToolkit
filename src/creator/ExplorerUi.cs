@@ -13,7 +13,8 @@ namespace CreatorToolkit;
 // preview, compass). Pure rules: MapExplorerPolicy.
 internal sealed partial class ToolkitUi
 {
-    private int _explorerSection,_customEditColor,_markerSort,_radarCategory,_radarRightFrame=-1,_groupNameFrame=-1;
+    private int _explorerSection,_customEditColor,_markerSort,_radarCategory,_groupNameFrame=-1;
+    private PointerPressGate _radarRightGate=PointerPressGate.Create();
     private string _customSelection="",_customEditId="",_customEditName="",_customSeenAdded="",_radarSearch="",_groupNameCache;
     private float _customRenameAt=-1f,_radarCategoryOffset,_radarRadiusDraft,_ringCameraAt;
     private Vector2 _customScroll,_radarScroll,_radarListScroll;
@@ -54,7 +55,7 @@ internal sealed partial class ToolkitUi
     {
         _explorerSection=_customEditColor=0;_customSelection=_customEditId=_customEditName=_customSeenAdded="";_customRenameAt=-1f;
         _customScroll=_radarScroll=_radarListScroll=Vector2.zero;_radarSearch="";_radarCategory=0;_radarCategoryOffset=0;
-        _radarTilesGeneration=-1;_ringCamera=null;
+        _radarTilesGeneration=-1;_ringCamera=null;_radarRightGate.Reset();
     }
     // Test/IPC indices keep the 0.7 numbering: 0 atlas, 1 markers, 2 radar, 3 farm, 4 navigation.
     internal void ShowExplorerForTest(int section,string id="")
@@ -64,10 +65,11 @@ internal sealed partial class ToolkitUi
     }
     internal bool ExplorerSectionVisibleForTest(int section)=>
         section==3?_app.MenuOpen&&_tab==7&&_farmPage:_app.MenuOpen&&_tab==6&&_explorerSection==(section>=4?3:section);
-    // Sections 1-3 under the shared tab row of the «Карта» tab (AtlasPage).
+    // Sections 1-4 under the shared tab row of the «Карта» tab (AtlasPage).
     private void ExplorerPage(float width,float height)
     {
-        if(_explorerSection==1)MarkersPage(width,height);
+        if(_explorerSection==4&&ClassicIslandBridge.IsAvailable)ClassicIslandPage(width,height);
+        else if(_explorerSection==1)MarkersPage(width,height);
         else if(_explorerSection==2)RadarPage(width,height);
         else NavigationPage(width,height);
     }
@@ -435,7 +437,19 @@ internal sealed partial class ToolkitUi
             float inner=view.width-(M26ListPolicy.Extent(content)>view.height?48:2);
             float tileW=(inner-gap*(columns-1))/columns;
             var mouse=Mouse.current;
-            bool right=mouse!=null&&mouse.rightButton.wasPressedThisFrame&&_radarRightFrame!=Time.frameCount&&InputEnabled;
+            var rightBtn=mouse!=null?mouse.rightButton:null;
+            int frame=Time.frameCount;
+            bool right=false;uint rightStep=0;
+            if(rightBtn!=null)
+            {
+                bool rightHeld=rightBtn.isPressed;
+                _radarRightGate.Observe(rightHeld,frame);
+                if(InputEnabled&&rightBtn.wasPressedThisFrame)
+                {
+                    rightStep=rightBtn.m_UpdateCountLastPressed;
+                    right=_radarRightGate.CanConsume(rightHeld,true,rightStep!=0,rightStep,frame);
+                }
+            }
             for(int i=0;i<tiles.Count;i++)
             {
                 int row=i/columns,col=i%columns;
@@ -458,7 +472,7 @@ internal sealed partial class ToolkitUi
                 else{DrawRoundedSurface(corner,_trackStyle.normal.background,11f);MapGlyph(new Rect(corner.x+4,corner.y+4,14,14),MapChromePolicy.Plus,new Color(.45f,.39f,.33f,.9f));}
                 if(Pressed(tile)){var chosen=entry;_app.Queue("radar target",()=>tools.Toggle(chosen));}
                 else if(right&&target!=null&&hover)
-                {_radarRightFrame=Time.frameCount;string reference=target.Reference;_app.Queue("radar colour",()=>tools.CycleColor(reference));}
+                {_radarRightGate.Consume(rightBtn.isPressed,rightStep!=0,rightStep,frame);right=false;string reference=target.Reference;_app.Queue("radar colour",()=>tools.CycleColor(reference));}
             }
             if(tiles.Count==0)
                 L.Label(new Rect(8,8,view.width-60,80),_app.Actors.Catalog.Count==0?"Каталог ещё загружается…":"Ничего не найдено. Измените поиск или категорию.",_muted);
@@ -583,7 +597,10 @@ internal sealed partial class ToolkitUi
         Rect disc=new(32,top+70,252,252);
         map.PreviewMiniMap();
         DrawMiniMapPreview(disc,s,nav.Range);
-        L.Label(new Rect(8,disc.yMax+14,300,24),"Предпросмотр · как будет в игре",_explorerCenter);
+        if(map.HasPlayerPosition&&ClassicIslandBridge.TryGetActiveBiomeTitle(map.PlayerPosition,out string islandBiome))
+            L.Label(new Rect(8,disc.yMax+14,300,24),RawContent(Ellipsize(Loc.T("Остров Классики")+" · "+islandBiome,296f,_explorerCenter)),_explorerCenter);
+        else
+            L.Label(new Rect(8,disc.yMax+14,300,24),"Предпросмотр · как будет в игре",_explorerCenter);
         float lx=304,cx=462,cw=leftW-cx-22,y=top+62;
         L.Label(new Rect(lx,y,156,40),"Режим",_explorerRowLabel);
         int mode=Segmented(new Rect(cx,y,cw,40),M29NavigationSettings.ModeTitles,s.Mode);

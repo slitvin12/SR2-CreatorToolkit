@@ -189,15 +189,44 @@ internal static class CreatorV010Policy
 
     // ── Smooth Cinematic Camera Rotation & Auto-Pan Policy ────────────────────────────────
     internal const string CameraRigFile = "camera-rig.cfg";
-    internal const float MinCameraSmoothness = 0.15f;
+    internal const float MinCameraSmoothness = 0.05f;
     internal const float MaxCameraSmoothness = 0.95f;
     internal const float DefaultCameraSmoothness = 0.65f;
+    internal const float MinCameraTauSeconds = 0.04f;
+    internal const float MaxCameraTauSeconds = 0.48f;
+    internal const float MinCameraDeltaTime = 0.0005f;
+    internal const float MaxCameraDeltaTime = 0.05f;
+    internal const float CameraCutYawDegrees = 75f;
+    internal const float CameraCutPitchDegrees = 60f;
     internal const float MinAutoPanYaw = -45f;
     internal const float MaxAutoPanYaw = 45f;
     internal const float DefaultAutoPanYaw = 12f;
     internal const float MinAutoPanPitch = -15f;
     internal const float MaxAutoPanPitch = 15f;
     internal const float DefaultAutoPanPitch = 0f;
+
+    // ── Spawn Inspector Quantity Row Layout Budget ────────────────────────────────────────
+    internal const float SpawnRightPanelWidth = 366f;
+    internal const float SpawnCardPad = 18f;
+    internal const float SpawnPlaceButtonWidth = 172f;
+    internal const float SpawnQuantityRowGap = 8f;
+    internal const float SpawnQuantityRowHeight = 38f;
+
+    internal static void ComputeSpawnQuantityRow(
+        float cardWidth,
+        out float labelX,
+        out float labelWidth,
+        out float buttonX,
+        out float buttonWidth,
+        out float rowHeight)
+    {
+        float inner = Math.Max(120f, cardWidth - SpawnCardPad * 2f);
+        buttonWidth = Math.Min(SpawnPlaceButtonWidth, MathF.Floor(inner * 0.54f));
+        labelX = SpawnCardPad;
+        labelWidth = Math.Max(80f, inner - buttonWidth - SpawnQuantityRowGap);
+        buttonX = SpawnCardPad + labelWidth + SpawnQuantityRowGap;
+        rowHeight = SpawnQuantityRowHeight;
+    }
 
     internal static float ClampCameraSmoothness(float value)
     {
@@ -209,7 +238,16 @@ internal static class CreatorV010Policy
     {
         float clamped = ClampCameraSmoothness(smoothness);
         float t = (clamped - MinCameraSmoothness) / (MaxCameraSmoothness - MinCameraSmoothness);
-        return 0.045f + t * t * 0.375f;
+        return MinCameraTauSeconds + (0.35f * t + 0.65f * t * t) * (MaxCameraTauSeconds - MinCameraTauSeconds);
+    }
+
+    internal static float ClampPitchRange(float pitch, float minPitch, float maxPitch)
+    {
+        float p = ClampPitch(pitch);
+        float lo = float.IsFinite(minPitch) ? Math.Clamp(minPitch, -89f, 89f) : -89f;
+        float hi = float.IsFinite(maxPitch) ? Math.Clamp(maxPitch, -89f, 89f) : 89f;
+        if (hi < lo) { float swap = lo; lo = hi; hi = swap; }
+        return Math.Clamp(p, lo, hi);
     }
 
     internal static float ClampAutoPanYaw(float degPerSec)
@@ -262,6 +300,129 @@ internal static class CreatorV010Policy
         float rel = DeltaAngle(targetYaw, currentYaw);
         StepCriticallyDampedScalar(ref rel, ref velocity, 0f, tau, dt);
         currentYaw = NormalizeYaw(targetYaw + rel);
+    }
+
+    internal struct SmoothCameraState
+    {
+        internal bool Tracking;
+        internal bool ExternalJump;
+        internal float TargetYaw;
+        internal float TargetPitch;
+        internal float CurrentYaw;
+        internal float CurrentPitch;
+        internal float VelocityYaw;
+        internal float VelocityPitch;
+        internal float LastObservedYaw;
+        internal float LastObservedPitch;
+        internal float AutoPanBlend;
+    }
+
+    internal static void ResetSmoothCamera(ref SmoothCameraState state)
+    {
+        state.Tracking = false;
+        state.ExternalJump = false;
+        state.VelocityYaw = 0f;
+        state.VelocityPitch = 0f;
+        state.AutoPanBlend = 0f;
+    }
+
+    internal static void SnapSmoothCamera(ref SmoothCameraState state, float yaw, float pitch, float minPitch = -89f, float maxPitch = 89f)
+    {
+        float y = NormalizeYaw(yaw);
+        float p = ClampPitchRange(pitch, minPitch, maxPitch);
+        state.Tracking = true;
+        state.ExternalJump = false;
+        state.TargetYaw = state.CurrentYaw = state.LastObservedYaw = y;
+        state.TargetPitch = state.CurrentPitch = state.LastObservedPitch = p;
+        state.VelocityYaw = 0f;
+        state.VelocityPitch = 0f;
+    }
+
+    // Minecraft-F8 / CineCam inertial smooth camera step:
+    //  - Extracts exact raw frame input delta since LastObservedYaw/Pitch (0% eaten input).
+    //  - Guards against teleports / respawns / discontinuous cuts (>75 deg yaw or >60 deg pitch).
+    //  - Accumulates full un-attenuated target angles + optional constant-speed Auto-Pan.
+    //  - Advances CurrentYaw/Pitch with an analytic critically-damped 2nd-order angular spring.
+    internal static bool StepSmoothCamera(
+        ref SmoothCameraState state,
+        float gameYaw,
+        float gamePitch,
+        float minPitch,
+        float maxPitch,
+        float rawDeltaTime,
+        bool smoothLook,
+        float smoothness,
+        bool autoPanActive,
+        float autoPanYawDegPerSec,
+        float autoPanPitchDegPerSec)
+    {
+        if (!float.IsFinite(gameYaw) || !float.IsFinite(gamePitch))
+        {
+            ResetSmoothCamera(ref state);
+            return false;
+        }
+
+        float curGameYaw = NormalizeYaw(gameYaw);
+        float curGamePitch = ClampPitchRange(gamePitch, minPitch, maxPitch);
+
+        if (!state.Tracking || state.ExternalJump)
+        {
+            SnapSmoothCamera(ref state, curGameYaw, curGamePitch, minPitch, maxPitch);
+            return false;
+        }
+
+        float rawDeltaYaw = DeltaAngle(state.LastObservedYaw, curGameYaw);
+        float rawDeltaPitch = DeltaAngle(state.LastObservedPitch, curGamePitch);
+
+        if (MathF.Abs(rawDeltaYaw) > CameraCutYawDegrees || MathF.Abs(rawDeltaPitch) > CameraCutPitchDegrees)
+        {
+            SnapSmoothCamera(ref state, curGameYaw, curGamePitch, minPitch, maxPitch);
+            return false;
+        }
+
+        if (!float.IsFinite(rawDeltaTime) || rawDeltaTime <= 0f)
+        {
+            state.LastObservedYaw = curGameYaw;
+            state.LastObservedPitch = curGamePitch;
+            return false;
+        }
+
+        float dt = Math.Clamp(rawDeltaTime, MinCameraDeltaTime, MaxCameraDeltaTime);
+
+        state.TargetYaw = NormalizeYaw(state.TargetYaw + rawDeltaYaw);
+        state.TargetPitch = ClampPitchRange(state.TargetPitch + rawDeltaPitch, minPitch, maxPitch);
+
+        if (autoPanActive)
+        {
+            state.AutoPanBlend = Math.Min(1f, state.AutoPanBlend + dt / 0.35f);
+            float yawRate = ClampAutoPanYaw(autoPanYawDegPerSec);
+            float pitchRate = ClampAutoPanPitch(autoPanPitchDegPerSec);
+            state.TargetYaw = NormalizeYaw(state.TargetYaw + yawRate * state.AutoPanBlend * dt);
+            state.TargetPitch = ClampPitchRange(state.TargetPitch + pitchRate * state.AutoPanBlend * dt, minPitch, maxPitch);
+        }
+        else
+        {
+            state.AutoPanBlend = 0f;
+        }
+
+        if (smoothLook)
+        {
+            float tau = CameraTauSeconds(smoothness);
+            StepCriticallyDampedAngle(ref state.CurrentYaw, ref state.VelocityYaw, state.TargetYaw, tau, dt);
+            StepCriticallyDampedScalar(ref state.CurrentPitch, ref state.VelocityPitch, state.TargetPitch, tau, dt);
+            state.CurrentPitch = ClampPitchRange(state.CurrentPitch, minPitch, maxPitch);
+        }
+        else
+        {
+            state.CurrentYaw = state.TargetYaw;
+            state.CurrentPitch = state.TargetPitch;
+            state.VelocityYaw = 0f;
+            state.VelocityPitch = 0f;
+        }
+
+        state.LastObservedYaw = curGameYaw;
+        state.LastObservedPitch = curGamePitch;
+        return true;
     }
 
     internal struct CameraRigConfig

@@ -87,7 +87,8 @@ internal sealed partial class ToolkitUi
             _field,_card,_tabStyle,_wrap,_badge,_zoneLabel,_hudFrame,_hudLabel,_hudEffects,
             _atlasDetail,_atlasHelp,_small,_iconTab,_iconTabCompact,_iconTabSmall,
             _goldButton,_violetButton,_shadowBox,_glowBox,_trackStyle,_fillStyle,_tableHeading,
-            _buttonText17,_buttonText16,_buttonText15,_buttonText14,_selectedRowText,_frame};
+            _buttonText17,_buttonText16,_buttonText15,_buttonText14,_selectedRowText,_frame,
+            _singleLabel20,_singleLabel18,_singleLabel16,_singleLabel15,_singleLabel14,_singleMuted17,_singleMuted15,_singleMuted14};
         foreach(var style in styles)if(style!=null)style.font=candidate;
         foreach(var style in _textShadows.Values)style.font=candidate;
         if(_titleGradient!=null)foreach(var style in _titleGradient)style.font=candidate;
@@ -124,7 +125,7 @@ internal sealed partial class ToolkitUi
     }
     private void ApplyStyleFont(Font target){
         if(target==null||target.WasCollected)return;
-        GUIStyle[] styles={_label,_muted,_heading,_title,_button,_accentButton,_selectedButton,_field,_card,_tabStyle,_wrap,_badge,_zoneLabel,_hudFrame,_hudLabel,_hudEffects,_atlasDetail,_atlasHelp,_atlasChipHead,_atlasChip,_small,_iconTab,_iconTabCompact,_iconTabSmall,_goldButton,_violetButton,_shadowBox,_glowBox,_trackStyle,_fillStyle,_tableHeading,_buttonText17,_buttonText16,_buttonText15,_buttonText14,_selectedRowText,_frame,_atlasGroupText,_atlasChipTitle,_atlasRowTitle,_atlasRowMore,_atlasRowSub,_atlasCaps,_atlasRight,_atlasBadge,_atlasPill,_atlasCardTitle,_atlasCount,_mapBarTitle,_mapLegend,_mapTipTitle,_mapTipSub,_mapGroupHead,_mapGroupSub,_mapChipText,_mapSegment,_explorerLabel,_explorerRowLabel,_explorerTile,_explorerRightMuted,_explorerCenter,_explorerLink,_explorerPillText,_explorerPillTextWhite};
+        GUIStyle[] styles={_label,_muted,_heading,_title,_button,_accentButton,_selectedButton,_field,_card,_tabStyle,_wrap,_badge,_zoneLabel,_hudFrame,_hudLabel,_hudEffects,_atlasDetail,_atlasHelp,_atlasChipHead,_atlasChip,_small,_iconTab,_iconTabCompact,_iconTabSmall,_goldButton,_violetButton,_shadowBox,_glowBox,_trackStyle,_fillStyle,_tableHeading,_buttonText17,_buttonText16,_buttonText15,_buttonText14,_selectedRowText,_frame,_singleLabel20,_singleLabel18,_singleLabel16,_singleLabel15,_singleLabel14,_singleMuted17,_singleMuted15,_singleMuted14,_atlasGroupText,_atlasChipTitle,_atlasRowTitle,_atlasRowMore,_atlasRowSub,_atlasCaps,_atlasRight,_atlasBadge,_atlasPill,_atlasCardTitle,_atlasCount,_mapBarTitle,_mapLegend,_mapTipTitle,_mapTipSub,_mapGroupHead,_mapGroupSub,_mapChipText,_mapSegment,_explorerLabel,_explorerRowLabel,_explorerTile,_explorerRightMuted,_explorerCenter,_explorerLink,_explorerPillText,_explorerPillTextWhite};
         foreach(var st in styles)if(st!=null)st.font=target;
         foreach(var st in _textShadows.Values)if(st!=null)st.font=target;
         if(_titleGradient!=null)foreach(var st in _titleGradient)if(st!=null)st.font=target;

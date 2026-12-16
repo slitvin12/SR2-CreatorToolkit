@@ -112,9 +112,13 @@ internal sealed partial class ToolkitUi
             }
             // 0.8.1 (mockup 07): only the scale under the disc.
             float below=Caption(M29NavigationSettings.Metres(range),box.yMax+4f);
+            var playerPos=terrainOn&&terrain.HasPlayer?terrain.Player:map.PlayerPosition;
+            bool onIsland=ClassicIslandBridge.IsNearPlayer(playerPos);
+            if(onIsland&&ClassicIslandBridge.TryGetActiveBiomeTitle(playerPos,out string islandBiome))
+                below=Caption(islandBiome,M29MiniMapLayout.Bottom(look.Corner)?box.y-30f:below);
             // M29: the minimap now starts with the game, so a composite without calibrated art (atlas not opened yet) says why it is dark.
             var terrainTexture=terrainOn?terrain.TerrainTexture:null;
-            if(terrainOn&&(terrainTexture==null||terrain.Layers==0))
+            if(!onIsland&&terrainOn&&(terrainTexture==null||terrain.Layers==0))
                 Caption("рельеф: откройте карту игры в этой зоне",M29MiniMapLayout.Bottom(look.Corner)?box.y-30f:below);
         }
         finally{GUI.matrix=matrix;GUI.color=color;GUI.contentColor=content;GUI.backgroundColor=background;}
@@ -185,9 +189,27 @@ internal sealed partial class ToolkitUi
         float cos=(float)Math.Cos(yaw),sin=(float)Math.Sin(yaw),scale=(radius-14)/range;
         // Per-frame player sample when the terrain layer runs (smooth scrolling), else the 2 Hz atlas sample.
         var player=terrainOn&&terrain.HasPlayer?terrain.Player:map.PlayerPosition;
+        bool onIsland=ClassicIslandBridge.IsNearPlayer(player);
+        Texture2D islandTexture=null;float islandCx=0f,islandCz=0f,islandRange=range;
+        bool islandDisc=onIsland&&ClassicIslandBridge.TryGetMiniMapDisc(player,range,radius,!terrainOn,
+            out islandTexture,out islandCx,out islandCz,out islandRange);
         try
         {
-            if(terrainTexture!=null)
+            if(islandDisc)
+            {
+                // 0.10.1: Classic Island elevation contour & coastline silhouette cropped around the player.
+                GUI.color=new Color(.04f,.10f,.12f,alpha);GUI.DrawTexture(box,MiniDiscTexture(false));
+                GUI.color=new Color(1f,1f,1f,alpha);
+                float terrainRadius=radius-6f,degrees=M27MiniMapPolicy.ScreenDegrees(yaw);
+                float drawn=terrainRadius*M29MiniMapZoom.TextureScale(islandRange,range);
+                M27MiniMapPolicy.PivotTranslation(center.x+clip.x,center.y+clip.y,degrees,out double tx,out double ty);
+                Vector2 shift=new((islandCx-player.x)*scale,-(islandCz-player.z)*scale);
+                GUI.matrix=baseMatrix*Matrix4x4.TRS(new Vector3((float)tx,(float)ty,0f),Quaternion.Euler(0f,0f,degrees),Vector3.one);
+                GUI.DrawTexture(new Rect(center.x+shift.x-drawn,center.y+shift.y-drawn,drawn*2,drawn*2),islandTexture);
+                GUI.matrix=baseMatrix;
+                GUI.color=new Color(.55f,.92f,.86f,.95f*fade);GUI.DrawTexture(box,MiniDiscTexture(true));
+            }
+            else if(terrainTexture!=null)
             {
                 // M27: real atlas page crop (north-up composite) rotated heading-up around the centre.
                 GUI.color=new Color(.04f,.10f,.12f,alpha);GUI.DrawTexture(box,MiniDiscTexture(false));
@@ -234,6 +256,8 @@ internal sealed partial class ToolkitUi
                 if(point.ExactHeight&&Math.Abs(point.Position.y-player.y)>6f)
                     L.Label(new Rect(at.x+6,at.y-14,16,16),point.Position.y>player.y?"↑":"↓",_badge);
             }
+            // 0.10.1: Classic Island biome pins (on-island) and Conservatory Ancient Portal pin (in Conservatory).
+            DrawMiniMapClassicIslandPins(center,radius,range,limit,player,fade,Project);
             // 0.8.1: radar hits in their target colour.
             var radar=_app.Radar;
             if(radar!=null&&radar.Enabled&&radar.ShowOnHud)
@@ -324,5 +348,52 @@ internal sealed partial class ToolkitUi
         Rect chip=new(center.x+cx,center.y+cy,w,22);
         DrawRoundedSurface(chip,_hudFrame.normal.background,11f);
         L.Label(chip,text,_explorerPillText);
+    }
+    private void DrawMiniMapClassicIslandPins(Vector2 center,float radius,float range,float limit,Vector3 player,float fade,Func<float,float,Vector2> project)
+    {
+        if(!ClassicIslandBridge.IsAvailable)return;
+        var dests=ClassicIslandBridge.Destinations;
+        if(dests.Count==0)return;
+        bool onIsland=ClassicIslandBridge.IsNearPlayer(player);
+        var portalSprite=_app.Map.Icons.Category("Телепорты");
+        if(onIsland)
+        {
+            for(int i=0;i<dests.Count;i++)
+            {
+                var d=dests[i];
+                if(d.IsPortal)continue;
+                float dx=d.X-player.x,dz=d.Z-player.z;
+                bool isCove=string.Equals(d.Id,"cove",StringComparison.OrdinalIgnoreCase);
+                bool inside=dx*dx+dz*dz<=limit;
+                if(!inside&&!isCove)continue;
+                var at=project(dx,dz);
+                if(!inside)
+                {
+                    MapExplorerPolicy.Rim(at.x-center.x,at.y-center.y,radius-14f,out float rx,out float ry);
+                    at=new Vector2(center.x+rx,center.y+ry);
+                }
+                Color c=ClassicIslandBridge.AccentOf(d);c.a=fade;
+                Dot(new Rect(at.x-11f,at.y-11f,22f,22f),new Color(1f,1f,1f,.95f*fade));
+                Dot(new Rect(at.x-9f,at.y-9f,18f,18f),c);
+                if(isCove&&portalSprite!=null)DrawSprite(new Rect(at.x-7f,at.y-7f,14f,14f),portalSprite);
+                else L.Label(new Rect(at.x-9f,at.y-9f,18f,18f),RawContent(ClassicIslandPolicy.ShortBadge(d.Id)),_explorerPillTextWhite);
+            }
+            return;
+        }
+        if(!string.Equals(CurrentGroupName(),ClassicIslandBridge.HostSceneGroup,StringComparison.OrdinalIgnoreCase))return;
+        var portal=ClassicIslandPolicy.FindById(ClassicIslandBridge.Snapshot,"portal");
+        Vector3 pPos=portal!=null?new Vector3(portal.X,portal.Y,portal.Z):ClassicIslandBridge.ConservatoryPortalPosition;
+        if(pPos==Vector3.zero)return;
+        float pdx=pPos.x-player.x,pdz=pPos.z-player.z;
+        float maxDist=Math.Max(range,ClassicIslandPolicy.ConservatoryPortalCompassMaxRange);
+        if(pdx*pdx+pdz*pdz>maxDist*maxDist)return;
+        var pat=project(pdx,pdz);
+        MapExplorerPolicy.Rim(pat.x-center.x,pat.y-center.y,radius-14f,out float prx,out float pry);
+        pat=new Vector2(center.x+prx,center.y+pry);
+        Color pc=new(.20f,.88f,.78f,fade);
+        Dot(new Rect(pat.x-12f,pat.y-12f,24f,24f),new Color(1f,1f,1f,.95f*fade));
+        Dot(new Rect(pat.x-10f,pat.y-10f,20f,20f),pc);
+        if(portalSprite!=null)DrawSprite(new Rect(pat.x-8f,pat.y-8f,16f,16f),portalSprite);
+        else L.Label(new Rect(pat.x-10f,pat.y-10f,20f,20f),RawContent("P"),_explorerPillTextWhite);
     }
 }

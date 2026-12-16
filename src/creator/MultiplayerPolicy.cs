@@ -47,7 +47,7 @@ internal static class MultiplayerPolicy
         // movement (SR2MP: warp / position / noclip)
         "teleport waypoint", "map click teleport", "custom map teleport", "safe custom teleport", "tracking teleport",
         "m27 acceptance tracking teleport", "teleport atlas marker", "recall checkpoint", "safe native phenomenon travel",
-        "atlas return", "return from atlas", "pose apply",
+        "atlas return", "return from atlas", "pose apply", "classic island teleport",
         // confirmations: permanent save changes and free items
         "Заменить содержимое слота?", "Уменьшить нью-баксы?", "Обнулить нью-баксы?", "Включить автопополнение?",
         "Открыть дверь?", "Заполнить Преобразователь?", "Добавить ресурсы Преобразователя?",
@@ -86,6 +86,8 @@ internal static class MultiplayerPolicy
         // 0.10.0: local pose bookmark / loadout file management, smooth camera & screenshots
         "pose save", "pose overwrite", "pose delete", "vac loadout save", "vac loadout delete",
         "smooth camera", "auto pan", "hotkey smooth camera", "hotkey auto pan", "clean screenshot",
+        // 0.10.1: Classic Island navigation UI handoff
+        "classic island from map",
     };
 
     internal static CoopKind Classify(string label)

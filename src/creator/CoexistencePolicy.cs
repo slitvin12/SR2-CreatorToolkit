@@ -49,6 +49,7 @@ internal static class CoexistencePolicy
         "VacpackSlotSpend" or "VacpackIndexSpend" or "VacpackTypeSpend" => "Бесконечный инвентарь",
         "LoadingBudget" => "Плавная загрузка",
         "SeaKillGuard" => "Полёт / NoClip",
+        "AfterCameraLateUpdate" => "Плавная камера",
         _ when Group(patch) == InfiniteBuilderGroup => "Бесконечный режим строителя",
         _ => "Функция Creator Toolkit",
     };

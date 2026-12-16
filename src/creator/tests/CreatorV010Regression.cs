@@ -139,12 +139,17 @@ internal static class CreatorV010Regression
             C(tsv.Contains("\n" + key + "\t"), "LocEnglish.tsv contains v0.10.0 key: " + key);
 
         // 6. Smooth Cinematic Camera & Auto-Pan policy.
-        C(CreatorV010Policy.ClampCameraSmoothness(0.01f) == CreatorV010Policy.MinCameraSmoothness &&
+        C(CreatorV010Policy.MinCameraSmoothness == 0.05f &&
+          CreatorV010Policy.MaxCameraSmoothness == 0.95f &&
+          CreatorV010Policy.ClampCameraSmoothness(0.01f) == CreatorV010Policy.MinCameraSmoothness &&
           CreatorV010Policy.ClampCameraSmoothness(5f) == CreatorV010Policy.MaxCameraSmoothness &&
           CreatorV010Policy.ClampCameraSmoothness(float.NaN) == CreatorV010Policy.DefaultCameraSmoothness &&
-          CreatorV010Policy.CameraTauSeconds(0.15f) < CreatorV010Policy.CameraTauSeconds(0.65f) &&
+          MathF.Abs(CreatorV010Policy.CameraTauSeconds(0.05f) - 0.04f) < 0.001f &&
+          MathF.Abs(CreatorV010Policy.CameraTauSeconds(0.95f) - 0.48f) < 0.001f &&
+          CreatorV010Policy.CameraTauSeconds(0.05f) < CreatorV010Policy.CameraTauSeconds(0.30f) &&
+          CreatorV010Policy.CameraTauSeconds(0.30f) < CreatorV010Policy.CameraTauSeconds(0.65f) &&
           CreatorV010Policy.CameraTauSeconds(0.65f) < CreatorV010Policy.CameraTauSeconds(0.95f),
-          "smooth camera: smoothness clamped and tau increases monotonically");
+          "smooth camera: smoothness clamps to 0.05..0.95 and maps monotonically to 0.04s..0.48s tau");
         C(CreatorV010Policy.ClampAutoPanYaw(-90f) == -45f && CreatorV010Policy.ClampAutoPanYaw(90f) == 45f &&
           CreatorV010Policy.ClampAutoPanYaw(float.NaN) == CreatorV010Policy.DefaultAutoPanYaw &&
           CreatorV010Policy.ClampAutoPanPitch(-30f) == -15f && CreatorV010Policy.ClampAutoPanPitch(30f) == 15f &&
@@ -180,11 +185,130 @@ internal static class CreatorV010Regression
         CreatorV010Policy.StepCriticallyDampedScalar(ref nanVal, ref nanVel, 12f, 0.2f, 0.016f);
         C(nanVal == 12f && nanVel == 0f, "critically damped spring recovers from NaN/Inf state");
 
+        // Multi-frame Smooth Camera raw-delta accumulation (SRCameraController planar/pitch model):
+        // 0% eaten total rotation across 360->0 wrap, smooth monotonic inertia coasting after input stops.
+        var srCam = new CreatorV010Policy.SmoothCameraState();
+        float simYaw = 340f, simPitch = 10f;
+        bool initApply = CreatorV010Policy.StepSmoothCamera(ref srCam, simYaw, simPitch, -89f, 89f, 1f / 60f, true, 0.70f, false, 0f, 0f);
+        for (int i = 0; i < 15; i++)
+        {
+            simYaw = CreatorV010Policy.NormalizeYaw(simYaw + 4f);
+            simPitch -= 2f;
+            CreatorV010Policy.StepSmoothCamera(ref srCam, simYaw, simPitch, -89f, 89f, 1f / 60f, true, 0.70f, false, 0f, 0f);
+        }
+        float lagAtStopYaw = CreatorV010Policy.DeltaAngle(srCam.CurrentYaw, 40f);
+        float lagAtStopPitch = -20f - srCam.CurrentPitch;
+        bool trailingWithMomentum = lagAtStopYaw > 5f && srCam.VelocityYaw > 20f && lagAtStopPitch < -2f && srCam.VelocityPitch < -10f;
+        bool monotonicCoast = true;
+        float prevRemYaw = lagAtStopYaw;
+        float prevRemPitch = MathF.Abs(lagAtStopPitch);
+        for (int i = 0; i < 240; i++)
+        {
+            CreatorV010Policy.StepSmoothCamera(ref srCam, simYaw, simPitch, -89f, 89f, 1f / 60f, true, 0.70f, false, 0f, 0f);
+            float remYaw = CreatorV010Policy.DeltaAngle(srCam.CurrentYaw, 40f);
+            float remPitch = MathF.Abs(-20f - srCam.CurrentPitch);
+            if (remYaw < -0.002f || remYaw > prevRemYaw + 0.002f) monotonicCoast = false;
+            if (remPitch > prevRemPitch + 0.002f) monotonicCoast = false;
+            prevRemYaw = remYaw;
+            prevRemPitch = remPitch;
+        }
+        C(!initApply && trailingWithMomentum && monotonicCoast &&
+          MathF.Abs(CreatorV010Policy.DeltaAngle(srCam.CurrentYaw, 40f)) < 0.01f &&
+          MathF.Abs(srCam.CurrentPitch - (-20f)) < 0.01f,
+          "smooth camera accumulates 100% raw yaw/pitch across 360 wrap and coasts monotonically with 0% eaten input");
+
+        // Multi-frame FreeCam transform write-back model: next frame game rotation starts from smoothed output + raw delta.
+        var freeCam = new CreatorV010Policy.SmoothCameraState();
+        float freeWrittenYaw = 100f, freeWrittenPitch = -15f;
+        CreatorV010Policy.StepSmoothCamera(ref freeCam, freeWrittenYaw, freeWrittenPitch, -89f, 89f, 1f / 60f, true, 0.75f, false, 0f, 0f);
+        for (int i = 0; i < 20; i++)
+        {
+            float observedYaw = CreatorV010Policy.NormalizeYaw(freeWrittenYaw + 3f);
+            float observedPitch = freeWrittenPitch + 1.5f;
+            if (CreatorV010Policy.StepSmoothCamera(ref freeCam, observedYaw, observedPitch, -89f, 89f, 1f / 60f, true, 0.75f, false, 0f, 0f))
+            {
+                freeWrittenYaw = freeCam.CurrentYaw;
+                freeWrittenPitch = freeCam.CurrentPitch;
+                freeCam.LastObservedYaw = freeWrittenYaw;
+                freeCam.LastObservedPitch = freeWrittenPitch;
+            }
+        }
+        for (int i = 0; i < 240; i++)
+        {
+            if (CreatorV010Policy.StepSmoothCamera(ref freeCam, freeWrittenYaw, freeWrittenPitch, -89f, 89f, 1f / 60f, true, 0.75f, false, 0f, 0f))
+            {
+                freeWrittenYaw = freeCam.CurrentYaw;
+                freeWrittenPitch = freeCam.CurrentPitch;
+                freeCam.LastObservedYaw = freeWrittenYaw;
+                freeCam.LastObservedPitch = freeWrittenPitch;
+            }
+        }
+        C(MathF.Abs(CreatorV010Policy.DeltaAngle(freeWrittenYaw, 160f)) < 0.01f &&
+          MathF.Abs(freeWrittenPitch - 15f) < 0.01f,
+          "smooth camera FreeCam write-back loop eats 0% of total rotation over 20 frames + inertia coast");
+
+        // Variable dt stability (including 250 ms hitch clamped to 50 ms) and teleport cut-reset (>75 deg yaw / ExternalJump).
+        var varCam = new CreatorV010Policy.SmoothCameraState();
+        float[] jitterDts = { 0.006f, 0.024f, 0.011f, 0.045f, 0.250f, 0.008f, 0.016f, 0.033f };
+        CreatorV010Policy.StepSmoothCamera(ref varCam, 0f, 0f, -85f, 85f, 1f / 60f, true, 0.65f, false, 0f, 0f);
+        bool varStable = true;
+        float varGameYaw = 0f;
+        for (int i = 0; i < 240; i++)
+        {
+            if (i < 10) varGameYaw = CreatorV010Policy.NormalizeYaw(varGameYaw + 5f);
+            float dt = jitterDts[i % jitterDts.Length];
+            CreatorV010Policy.StepSmoothCamera(ref varCam, varGameYaw, 0f, -85f, 85f, dt, true, 0.65f, false, 0f, 0f);
+            float rem = CreatorV010Policy.DeltaAngle(varCam.CurrentYaw, varGameYaw);
+            if (!float.IsFinite(varCam.CurrentYaw) || !float.IsFinite(varCam.VelocityYaw) || rem < -0.02f) varStable = false;
+        }
+        C(varStable && MathF.Abs(CreatorV010Policy.DeltaAngle(varCam.CurrentYaw, 50f)) < 0.02f,
+          "smooth camera stays stable and overshoot-free under variable dt and 250 ms frame hitches");
+
+        var cutCam = new CreatorV010Policy.SmoothCameraState();
+        CreatorV010Policy.StepSmoothCamera(ref cutCam, 10f, 0f, -89f, 89f, 1f / 60f, true, 0.80f, false, 0f, 0f);
+        CreatorV010Policy.StepSmoothCamera(ref cutCam, 30f, 5f, -89f, 89f, 1f / 60f, true, 0.80f, false, 0f, 0f);
+        bool teleportApplied = CreatorV010Policy.StepSmoothCamera(ref cutCam, 150f, -10f, -89f, 89f, 1f / 60f, true, 0.80f, false, 0f, 0f);
+        bool snappedOnCut = !teleportApplied && MathF.Abs(cutCam.CurrentYaw - 150f) < 0.001f &&
+            MathF.Abs(cutCam.TargetYaw - 150f) < 0.001f && cutCam.VelocityYaw == 0f && cutCam.VelocityPitch == 0f;
+        cutCam.ExternalJump = true;
+        bool extApplied = CreatorV010Policy.StepSmoothCamera(ref cutCam, 210f, 12f, -89f, 89f, 1f / 60f, true, 0.80f, false, 0f, 0f);
+        C(snappedOnCut && !extApplied && MathF.Abs(cutCam.CurrentYaw - 210f) < 0.001f && MathF.Abs(cutCam.CurrentPitch - 12f) < 0.001f,
+          "smooth camera snaps cleanly on >75 deg teleport cut or ExternalJump without lurching");
+
+        // Auto-Pan ramp-in composes smoothly with manual input and respects pitch bounds.
+        var panCam = new CreatorV010Policy.SmoothCameraState();
+        CreatorV010Policy.StepSmoothCamera(ref panCam, 0f, 0f, -85f, 85f, 1f / 60f, true, 0.50f, true, 20f, -5f);
+        for (int i = 0; i < 60; i++)
+            CreatorV010Policy.StepSmoothCamera(ref panCam, 0f, 0f, -85f, 85f, 1f / 60f, true, 0.50f, true, 20f, -5f);
+        C(panCam.AutoPanBlend >= 0.99f && panCam.TargetYaw > 14f && panCam.CurrentYaw > 8f && panCam.CurrentPitch < -2f,
+          "smooth camera auto-pan ramps smoothly and drives both yaw and pitch");
+
         var rigCfg = new CreatorV010Policy.CameraRigConfig { SmoothEnabled = true, Smoothness = 0.78f, AutoPanYaw = -18.5f, AutoPanPitch = 4.5f };
         var rigBack = CreatorV010Policy.ParseCameraRigConfig(CreatorV010Policy.SerializeCameraRigConfig(rigCfg));
         C(rigBack.SmoothEnabled && MathF.Abs(rigBack.Smoothness - 0.78f) < 0.001f &&
           MathF.Abs(rigBack.AutoPanYaw - (-18.5f)) < 0.01f && MathF.Abs(rigBack.AutoPanPitch - 4.5f) < 0.01f,
           "camera-rig.cfg round-trips cleanly");
+
+        // Spawn UI quantity row non-clipping budget & 9-language single-line fit.
+        CreatorV010Policy.ComputeSpawnQuantityRow(CreatorV010Policy.SpawnRightPanelWidth,
+            out float sqLabelX, out float sqLabelW, out float sqBtnX, out float sqBtnW, out float sqRowH);
+        bool qtyRowBudgetOk = sqRowH >= 36f && sqLabelW >= 148f && sqBtnW >= 168f &&
+            sqLabelX == CreatorV010Policy.SpawnCardPad &&
+            sqLabelX + sqLabelW + CreatorV010Policy.SpawnQuantityRowGap <= sqBtnX + 0.01f &&
+            sqBtnX + sqBtnW <= CreatorV010Policy.SpawnRightPanelWidth - CreatorV010Policy.SpawnCardPad + 0.01f;
+        bool allQtySingleLine = true;
+        foreach (string fname in new[] { "LocEnglish.tsv", "LocFrench.tsv", "LocGerman.tsv", "LocSpanish.tsv",
+            "LocChinese.tsv", "LocJapanese.tsv", "LocKorean.tsv", "LocPortuguese.tsv" })
+        {
+            string tbl = R(fname);
+            string qtyVal = tbl.Split('\n').FirstOrDefault(l => l.StartsWith("Количество · \t", StringComparison.Ordinal))?.Split('\t')[1] ?? "";
+            string placeVal = tbl.Split('\n').FirstOrDefault(l => l.StartsWith("Выбрать место…\t", StringComparison.Ordinal))?.Split('\t')[1] ?? "";
+            if (qtyVal.Length == 0 || qtyVal.Contains('\n') || (qtyVal + "250").Length > 20 ||
+                placeVal.Length == 0 || placeVal.Contains('\n') || placeVal.Length > 20)
+                allQtySingleLine = false;
+        }
+        C(qtyRowBudgetOk && allQtySingleLine,
+          "spawn quantity row gives >=148x38px non-overlapping single-line budget across all 9 languages");
 
         // 7. Clean HUD-less Lossless PNG Screenshot policy.
         C(CreatorV010Policy.ClampScreenshotScale(1) == 1 && CreatorV010Policy.ClampScreenshotScale(2) == 2 &&
@@ -219,10 +343,27 @@ internal static class CreatorV010Regression
         // 8. Filming & QA-fix wiring checks.
         string rigSrc = R("CreatorCameraRigTools.cs"), shotSrc = R("CreatorScreenshotTools.cs"),
                shotUi = R("CreatorCameraShotUi.cs"), capUi = R("CaptureUi.cs"),
-               stageUi = R("CreatorStageUi.cs"), ranchUi = R("CreatorRanchUi.cs");
-        C(!rigSrc.Contains("HarmonyLib") && rigSrc.Contains("camCtrl.SetRotation(Quaternion.Euler(") &&
-          rigSrc.Contains("Cursor.lockState != CursorLockMode.Locked") && rigSrc.Contains("AutoPanActive = false;"),
-          "smooth camera rig uses zero Harmony hooks, pauses on menus/unlocked cursor, and never auto-spins on load");
+               stageUi = R("CreatorStageUi.cs"), ranchUi = R("CreatorRanchUi.cs"),
+               typoSrc = R("NativeTypography.cs");
+        C(rigSrc.Contains("nameof(KFCCameraHandler.CameraLateUpdate)") &&
+          rigSrc.Contains("HarmonyLib.Priority.Last") &&
+          rigSrc.Contains("HookCoexistence.Track(") &&
+          rigSrc.Contains("HookCoexistence.Fault(nameof(AfterCameraLateUpdate)") &&
+          CoexistencePolicy.Feature("AfterCameraLateUpdate") == "Плавная камера" &&
+          !rigSrc.Contains("camCtrl.SetRotation(") &&
+          rigSrc.Contains("camCtrl._planarDirection") &&
+          rigSrc.Contains("camCtrl._targetVerticalAngle") &&
+          rigSrc.Contains("camCtrl.CameraSpringEffect") &&
+          rigSrc.Contains("Cursor.lockState != CursorLockMode.Locked") &&
+          rigSrc.Contains("AutoPanActive = false;") &&
+          mod.Contains("CreatorCameraRigHooks.Install(HarmonyInstance)"),
+          "smooth camera rig uses cooperative boot-time KFCCameraHandler.CameraLateUpdate Postfix, avoids SetRotation corruption, preserves spring effect, pauses on menus/unlocked cursor, and never auto-spins on load");
+        C(ui.Contains("_label.wordWrap = false;") &&
+          ui.Contains("private void SingleLineLabel(") &&
+          ui.Contains("CreatorV010Policy.ComputeSpawnQuantityRow(") &&
+          ui.Contains("SingleLineLabel(new Rect(x+qtyX,top+168,qtyW,rowH),\"Количество · \"+_quantity)") &&
+          typoSrc.Contains("_singleLabel20,_singleLabel18,_singleLabel16,_singleLabel15,_singleLabel14,_singleMuted17,_singleMuted15,_singleMuted14"),
+          "Spawn UI quantity row and single-line labels disable wordWrap, auto-fit width, and sync CJK locale fonts");
         C(shotSrc.Contains("ScreenCapture.CaptureScreenshot(_tempPath, Scale)") && shotSrc.Contains("SuppressOverlays = true;") &&
           shotSrc.Contains("SuppressOverlays = false;") && shotSrc.Contains("FolderBrowserDialog") && shotSrc.Contains("File.Move(_tempPath, _finalPath, true)"),
           "clean screenshots suppress all overlays, capture lossless PNG atomically, and browse folder out-of-process");

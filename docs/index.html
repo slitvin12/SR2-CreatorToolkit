@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Creator Toolkit — мод для Slime Rancher 2</title>
+  <meta name="description" content="Визуальное меню творца для Slime Rancher 2: спавн, карта с Островом Классики, кинокамера, 4K-снимки и нативный HDRP DLSS/FSR 2. Скачайте Creator Toolkit v0.10.1.">
+  <meta name="theme-color" content="#241b4d">
+  <meta property="og:title" content="Creator Toolkit • Slime Rancher 2">
+  <meta property="og:description" content="Спавн и расстановка курсором, интерактивная карта с Островом Классики, кинокамера, 4K-снимки и ускорение FPS через DLSS/FSR 2.">
+  <meta property="og:image" content="https://slitvin12.github.io/SR2-CreatorToolkit/media/share.png">
+  <meta property="og:image:alt" content="Creator Toolkit — визуальное меню для Slime Rancher 2">
+  <meta property="og:url" content="https://slitvin12.github.io/SR2-CreatorToolkit/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://slitvin12.github.io/SR2-CreatorToolkit/">
+  <link rel="icon" href="media/favicon.png" type="image/png">
+  <link rel="preload" href="media/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/hero-bg.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="responsive.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2.5 6.5C5.2 5.2 8.7 5.2 12 7c3.3-1.8 6.8-1.8 9.5-.5v12.2c-2.7-1.3-6.2-1.3-9.5.5-3.3-1.8-6.8-1.8-9.5-.5V6.5Z"/><path d="M12 7v12.2"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.42c.57.11.78-.25.78-.55v-2.16c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.69.08-.69 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.12-3.05 0 0 .96-.31 3.16 1.18a11.15 11.15 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.73.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.24 5.68.41.36.78 1.06.78 2.13v3.17c0 .31.2.67.79.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0Q18 14 32 16Q18 18 16 32Q14 18 0 16Q14 14 16 0"/></symbol>
+</svg>
+<a class="skip" href="#features" data-en="Skip to features">К возможностям</a>
+<header>
+  <a class="author" href="https://github.com/slitvin12"><img src="media/mascot-slime.webp" width="46" height="46" alt="">slitvin12</a>
+  <nav aria-label="Разделы" data-label="Navigation">
+    <a data-en="Features" href="#features">Возможности</a>
+    <a data-en="Update 0.10.1" href="#spotlight">Остров и HUD</a>
+    <a data-en="Install" href="#install">Установка</a>
+  </nav>
+  <div class="tools">
+    <a href="?lang=en" id="language" lang="en" aria-label="English">EN</a>
+    <a href="https://github.com/slitvin12/SR2-CreatorToolkit" aria-label="GitHub" class="repo"><svg class="ico" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+    <button type="button" class="menu" aria-label="Меню" data-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+  </div>
+</header>
+<main>
+<section class="hero" id="home">
+  <div class="scenery"><img src="media/hero-bg.webp" width="1860" height="845" fetchpriority="high" alt=""></div>
+  <div class="intro">
+    <h1><img src="media/logo.webp" alt="Creator Toolkit" fetchpriority="high"></h1>
+    <p data-en="Set the scene in Slime Rancher 2. Place slimes, change the weather and capture a shot without the HUD.">Расставь слаймов, смени погоду и сними свой кадр без интерфейса в Slime Rancher 2.</p>
+    <div class="actions">
+      <a href="https://github.com/slitvin12/SR2-CreatorToolkit/releases/download/v0.10.1/CreatorToolkit-0.10.1.zip" class="btn download"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-en="Download v0.10.1">Скачать v0.10.1</span></a>
+      <a class="btn watch" href="https://github.com/slitvin12/SR2-CreatorToolkit/blob/main/docs/MANUAL.md"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span data-en="Full guide">Руководство</span></a>
+    </div>
+    <div class="subline"><span data-en="Free mod for Windows">Бесплатный мод для Windows</span> <b>•</b> <span data-en="9 languages • Press Insert">9 языков • меню по Insert</span></div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 78" preserveAspectRatio="none" aria-hidden="true"><path d="M0 27C180 80 402 5 654 34S1025 94 1440 11V78H0Z"/></svg>
+  <a href="#features" aria-label="К возможностям" data-label="Explore features" class="down"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></a>
+</section>
+<section id="features" class="cream">
+  <div class="wrap">
+    <div class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> <span data-en="Inside the game • Press Insert">В игре • Нажми Insert</span> <svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <h2 data-en="Explore the toolkit">Что умеет мод</h2>
+    <div class="index" role="tablist" aria-label="Модули" data-label="Modules">
+      <button type="button" role="tab" id="tab-spawn" data-feature="spawn" aria-selected="true" tabindex="0" aria-controls="profile" aria-label="Спавн и выбор места" data-label="Spawn and place"><img src="media/icon-spawn.webp" alt="" width="90" height="90"><span data-en="Spawn">Спавн</span></button>
+      <button type="button" role="tab" id="tab-map" data-feature="map" aria-selected="false" tabindex="-1" aria-controls="profile" aria-label="Карта и Остров Классики" data-label="Map & Classic Island"><img src="media/icon-map.webp" alt="" width="90" height="90"><span data-en="Map">Карта</span></button>
+      <button type="button" role="tab" id="tab-camera" data-feature="camera" aria-selected="false" tabindex="-1" aria-controls="profile" aria-label="Кинокамера и 4K-снимки" data-label="Cinema Camera & 4K Shots"><img src="media/icon-camera.webp" alt="" width="90" height="90"><span data-en="Camera">Съёмка</span></button>
+      <button type="button" role="tab" id="tab-fps" data-feature="fps" aria-selected="false" tabindex="-1" aria-controls="profile" aria-label="HDRP-апскейл и Авто-FPS" data-label="HDRP Upscale & Auto-FPS"><img src="media/icon-fps.webp" alt="" width="90" height="90"><span data-en="Graphics">Графика</span></button>
+      <button type="button" role="tab" id="tab-ranch" data-feature="ranch" aria-selected="false" tabindex="-1" aria-controls="profile" aria-label="Умное ранчо и кооператив" data-label="Smart Ranch & Co-op"><img src="media/icon-ranch.webp" alt="" width="90" height="90"><span data-en="Ranch">Ранчо</span></button>
+    </div>
+    <div id="profile" role="tabpanel" aria-labelledby="tab-spawn" tabindex="0">
+      <div class="clip">
+        <a href="media/showcase-spawn.webp" id="shot-link" data-lightbox aria-label="Открыть скриншот крупнее" data-label="Zoom screenshot">
+          <img id="demo" src="media/showcase-spawn.webp" width="1440" height="810" alt="Спавн и выбор места">
+          <span class="zoom-badge" aria-hidden="true"><svg class="ico"><use href="#i-zoom"/></svg></span>
+        </a>
+      </div>
+      <div class="entry" aria-live="polite">
+        <h3 id="name">Спавн и выбор места</h3>
+        <p id="tip">Выбери слайма и нажми «Выбрать место…». Зелёное кольцо покажет, куда его можно поставить. Поверни слайма колёсиком мыши и щёлкни левой кнопкой. В версии 0.10.1 исправлен двойной спавн при количестве 1.</p>
+        <div class="home"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><div><strong data-en="Where to find in menu">Где найти в меню</strong><span id="where">Вкладка «Спавн» · «Выбрать место…»</span></div></div>
+      </div>
+    </div>
+    <p class="extra" data-en="Make a scene in three steps. Place your slimes, turn them towards the camera in Scene Director, then press F9 to save a clean PNG.">Попробуй снять групповой портрет. Расставь слаймов, в «Режиссёре сцены» поверни их к камере и нажми F9, чтобы сохранить PNG без интерфейса.</p>
+  </div>
+</section>
+<section id="spotlight">
+  <div class="wrap showcase">
+    <div class="island-copy">
+      <div data-en="Update 0.10.1" class="eyebrow">Обновление 0.10.1</div>
+      <h2 data-en="Live Minimap & Classic Island">Мини-карта и Остров Классики</h2>
+      <p data-en="Playing with Classic Slimes 1.4.0 or later? Pin the Ancient Portal on your compass, uncover the map at two nodes and jump straight to any of the six biomes.">Играешь с Classic Slimes 1.4.0 или новее? Найди Древний портал по компасу, открой карту у двух узлов и перемещайся в любой из шести биомов.</p>
+      <p class="notice"><a href="https://slitvin12.github.io/ClassicSlimes/" data-en="Explore Classic Slimes →">Посмотреть Classic Slimes →</a><br><span data-en="Optional. The toolkit works on its own, too.">Дополнительный мод понадобится только для острова.</span></p>
+    </div>
+    <a href="media/spotlight-minimap.webp" class="trailer-frame" data-lightbox aria-label="Открыть кадр с мини-картой и компасом" data-label="Open minimap and compass screenshot">
+      <img src="media/spotlight-minimap.webp" width="1440" height="810" alt="Мини-карта и компас в игре" data-alt="In-game minimap and compass">
+      <span class="play"><svg class="ico" aria-hidden="true"><use href="#i-zoom"/></svg></span>
+    </a>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 78" preserveAspectRatio="none" aria-hidden="true"><path d="M0 27C180 80 402 5 654 34S1025 94 1440 11V78H0Z"/></svg>
+</section>
+<section id="install" class="cream">
+  <div class="wrap install-grid">
+    <div>
+      <div data-en="Slime Rancher 2 • Windows" class="eyebrow">Slime Rancher 2 • Windows</div>
+      <h2 data-en="Installation">Установка</h2>
+      <p data-en="Tested with Slime Rancher 2 v1.3.0 and MelonLoader 0.7+. Single self-contained DLL — no extra libraries required.">Проверено на Slime Rancher 2 1.3.0 и MelonLoader 0.7+. Всё в одном файле <code>CreatorToolkit.dll</code> без лишних зависимостей.</p>
+      <a href="https://github.com/slitvin12/SR2-CreatorToolkit/releases/download/v0.10.1/CreatorToolkit-0.10.1.zip" class="btn download"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-en="Download v0.10.1">Скачать v0.10.1</span></a>
+      <div class="more">ZIP • 1 DLL <b>·</b> <a data-en="All releases" href="https://github.com/slitvin12/SR2-CreatorToolkit/releases">Все релизы</a></div>
+    </div>
+    <ol>
+      <li><strong data-en="Back up your saves">Сделай копию сохранений</strong> <p data-en="Creator Toolkit stores settings and waypoints separately in UserData\CreatorToolkit, and backing up saves is always good practice.">Настройки и метки хранятся отдельно в <code>UserData\CreatorToolkit</code>, но копия сейвов перед установкой модов всегда полезна.</p></li>
+      <li><strong><span data-en="Install">Установи</span> <a href="https://github.com/LavaGang/MelonLoader/releases">MelonLoader 0.7+</a></strong>
+        <p><span data-en="Run the game once to create the">Запусти игру один раз, чтобы появилась папка</span> <code>Mods</code><span data-en=" folder, then close the game.">, затем закрой игру.</span></p>
+      </li>
+      <li><strong data-en="Drop CreatorToolkit.dll into Mods">Положи CreatorToolkit.dll в папку Mods</strong>
+        <p><span data-en="Extract the ZIP and place">Распакуй архив и скопируй</span> <code>CreatorToolkit.dll</code> <span data-en="directly into">прямо в папку</span> <code>Slime Rancher 2\Mods</code>.</p>
+      </li>
+      <li><strong data-en="Load a save and press Insert">Загрузи сейв и нажми Insert</strong>
+        <p data-en="Use Fn + Insert on compact laptops, or rebind the hotkey under Settings → Menu key. The UI follows your game language across all 9 languages.">На части ноутбуков — Fn + Insert; клавишу легко сменить в «Настройки → Клавиша меню». Интерфейс сам подстроится под язык игры.</p>
+      </li>
+    </ol>
+  </div>
+  <div class="wrap faq">
+    <h2 data-en="Frequently asked questions">Частые вопросы</h2>
+    <details><summary data-en="Does it work in co-op with Lycoreia?">Работает ли мод в кооперативе через Lycoreia?</summary><p data-en="Yes. Creator Toolkit connects via the official public Lycoreia SDK v1 (no Lycoreia.dll dependency), displays teammates on the minimap, respects host Allow Cheats rules and syncs spawned actors. Friends without Creator Toolkit can play normally.">Да. Мод подключается через официальный Lycoreia SDK v1 (без жёсткой зависимости от Lycoreia.dll), показывает друзей на мини-карте, соблюдает правило хоста «Разрешить читы» и синхронизирует созданных акторов. Друзьям устанавливать его не обязательно.</p></details>
+    <details><summary data-en="How do I check that the mod loaded cleanly?">Как проверить, что мод загрузился?</summary><p><span data-en="Look in">Открой</span> <code>MelonLoader\Latest.log</code> <span data-en="for">и найди строку</span> <code>CreatorToolkit 0.10.1 initialized</code>. <span data-en="Check the file hashes in">Контрольные суммы каждого релиза указаны в</span> <code>SHA256SUMS.txt</code>.</p></details>
+    <details><summary data-en="Does it work with Classic Slimes, SlimeMap and SlimeFPS?">Как дружит с Classic Slimes, SlimeMap и SlimeFPS?</summary><p data-en="With Classic Slimes 1.4.0+, the Classic Island map, biome teleports and modded Radiant slimes appear automatically (100% hidden with zero warnings when absent). If standalone SlimeMap or SlimeFPS is installed, Creator Toolkit steps aside automatically with no duplicate overlays.">С Classic Slimes 1.4.0+ автоматически открываются карта Острова Классики, телепорты по биомам и модовые лучистые слаймы (без мода всё скрыто без ошибок). Если стоят отдельные SlimeMap или SlimeFPS, Creator Toolkit сам передаёт им управление без дублей.</p></details>
+    <details><summary data-en="How do I uninstall the mod?">Как удалить мод?</summary><p data-en="Close the game and remove CreatorToolkit.dll from Mods. Your settings stay in UserData\CreatorToolkit. Removing the mod does not undo changes already saved to your ranch. Restore a backup to roll those back.">Закрой игру и убери CreatorToolkit.dll из папки Mods. Настройки останутся в UserData\CreatorToolkit. Если изменения на ранчо уже записаны в сохранение, удаление мода их не отменит. Чтобы вернуть прежнее состояние, восстанови резервную копию.</p></details>
+    <div class="help-links">
+      <a href="https://github.com/slitvin12/SR2-CreatorToolkit/blob/main/docs/MANUAL.md"><span data-en="Full guide (RU)">Полное руководство</span> <svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></a>
+      <a href="https://github.com/slitvin12/ClassicSlimes"><span data-en="Classic Slimes mod">Мод Classic Slimes</span> <svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></a>
+      <a href="https://github.com/slitvin12/SR2-CreatorToolkit/issues"><span data-en="Report an issue">Сообщить об ошибке</span> <svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="creator" href="https://github.com/slitvin12"><img width="48" height="48" src="media/icon-map.webp" alt="">slitvin12</a>
+    <p data-en="An unofficial fan mod (MIT). Slime Rancher 2 and its assets © Monomi Park.">Неофициальный фанатский мод (MIT). Slime Rancher 2 и игровые материалы © Monomi Park.</p>
+    <a class="top" href="#home" aria-label="Наверх" data-label="Back to top"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></a>
+  </div>
+</footer>
+<dialog id="lightbox" aria-labelledby="lightbox-title">
+  <div class="movie-bar"><h2 id="lightbox-title" data-en="Creator Toolkit • v0.10.1">Creator Toolkit • v0.10.1</h2><button type="button" aria-label="Закрыть" data-label="Close" id="close" autofocus><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <img id="lightbox-img" src="media/showcase-spawn.webp" width="1440" height="810" alt="">
+  <div class="movie-info"><span id="lightbox-caption" data-en="In-game screenshot">Кадр из игры</span><a id="lightbox-open" href="media/showcase-spawn.webp" target="_blank" rel="noopener" data-en="Open full image">Открыть оригинал</a></div>
+</dialog>
+</body>
+</html>

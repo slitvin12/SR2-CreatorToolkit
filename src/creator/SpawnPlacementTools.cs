@@ -23,6 +23,13 @@ internal sealed class SpawnPlacementTools
     private Il2CppReferenceArray<Collider> _overlaps;
     private IntPtr _session;
     private float _gordosAt=-10f;
+    private PointerPressGate _leftGate=PointerPressGate.Create();
+    private PointerPressGate _rightGate=PointerPressGate.Create();
+    private PointerPressGate _enterGate=PointerPressGate.Create();
+    private PointerPressGate _numpadEnterGate=PointerPressGate.Create();
+    private PointerPressGate _rGate=PointerPressGate.Create();
+    private int _armedFrame=-1,_lastPlaceFrame=-1;
+    private float _lastPlaceTime=-10f;
     internal SpawnPlacementTools(ToolkitMod app)=>_app=app;
     internal bool Active {get;private set;}
     internal bool Showing=>Active&&_app.Ready&&_app.MenuOpen&&_app.Session==_session;
@@ -59,6 +66,14 @@ internal sealed class SpawnPlacementTools
         var cam=Camera.main;
         Yaw=cam!=null?Mathf.Repeat(cam.transform.eulerAngles.y+180f,360f):0f; // faces the player at first
         _session=_app.Session;_gordosAt=-10f;Active=true;
+        int frame=Time.frameCount;
+        _armedFrame=frame;_lastPlaceFrame=frame;_lastPlaceTime=Time.unscaledTime;
+        var mouse=Mouse.current;var kb=Keyboard.current;
+        ArmControl(ref _leftGate,mouse?.leftButton,frame);
+        ArmControl(ref _rightGate,mouse?.rightButton,frame);
+        ArmControl(ref _enterGate,kb?.enterKey,frame);
+        ArmControl(ref _numpadEnterGate,kb?.numpadEnterKey,frame);
+        ArmControl(ref _rGate,kb?.rKey,frame);
         _app.Notify(gordo?"Место для Гордо: ЛКМ — поставить, колесо или Q/E — поворот, ПКМ — назад.":"Место и поворот: ЛКМ — поставить, колесо или Q/E — поворот, ПКМ — назад.");
     }
 
@@ -73,6 +88,34 @@ internal sealed class SpawnPlacementTools
     {
         Active=false;HasPoint=Valid=false;Problem=null;Entry=null;Placed=0;
         _positions=Array.Empty<Vector3>();_gordos.Clear();
+        _armedFrame=-1;_lastPlaceFrame=-1;_lastPlaceTime=-10f;
+        _leftGate.Reset();_rightGate.Reset();_enterGate.Reset();_numpadEnterGate.Reset();_rGate.Reset();
+    }
+
+    private static void ArmControl(ref PointerPressGate gate,UnityEngine.InputSystem.Controls.ButtonControl control,int frame)
+    {
+        if(control==null){gate.Reset();return;}
+        bool isPressed=control.isPressed;
+        bool rawPressed=control.wasPressedThisFrame;
+        uint step=rawPressed||isPressed?control.m_UpdateCountLastPressed:0u;
+        gate.ArmFromCurrent(isPressed,step!=0,step,frame);
+    }
+
+    private static void ObserveControl(ref PointerPressGate gate,UnityEngine.InputSystem.Controls.ButtonControl control,int frame)
+    {
+        if(control!=null)gate.Observe(control.isPressed,frame);
+    }
+
+    private static bool TryConsumeControl(ref PointerPressGate gate,UnityEngine.InputSystem.Controls.ButtonControl control,int frame)
+    {
+        if(control==null)return false;
+        bool isPressed=control.isPressed;
+        gate.Observe(isPressed,frame);
+        if(!control.wasPressedThisFrame)return false;
+        uint step=control.m_UpdateCountLastPressed;
+        if(!gate.CanConsume(isPressed,true,step!=0,step,frame))return false;
+        gate.Consume(isPressed,step!=0,step,frame);
+        return true;
     }
 
     internal void Tick()
@@ -94,10 +137,23 @@ internal sealed class SpawnPlacementTools
         }
         Yaw=Mathf.Repeat(Yaw,360f);
         Vector2 cursor=mouse.position.ReadValue();
+        int frame=Time.frameCount;
         Measure(cam,cursor);
-        if(kb!=null&&kb.rKey.wasPressedThisFrame){FacePlayer(cam);Measure(cam,cursor);}
-        if(mouse.rightButton.wasPressedThisFrame){Cancel("Выбор места отменён.");return;}
-        if(mouse.leftButton.wasPressedThisFrame||kb!=null&&(kb.enterKey.wasPressedThisFrame||kb.numpadEnterKey.wasPressedThisFrame))Place();
+        if(frame<=_armedFrame)
+        {
+            ObserveControl(ref _leftGate,mouse.leftButton,frame);
+            ObserveControl(ref _rightGate,mouse.rightButton,frame);
+            ObserveControl(ref _enterGate,kb?.enterKey,frame);
+            ObserveControl(ref _numpadEnterGate,kb?.numpadEnterKey,frame);
+            ObserveControl(ref _rGate,kb?.rKey,frame);
+            return;
+        }
+        if(TryConsumeControl(ref _rGate,kb?.rKey,frame)){FacePlayer(cam);Measure(cam,cursor);}
+        if(TryConsumeControl(ref _rightGate,mouse.rightButton,frame)){Cancel("Выбор места отменён.");return;}
+        bool placeLeft=TryConsumeControl(ref _leftGate,mouse.leftButton,frame);
+        bool placeEnter=TryConsumeControl(ref _enterGate,kb?.enterKey,frame);
+        bool placeNumpad=TryConsumeControl(ref _numpadEnterGate,kb?.numpadEnterKey,frame);
+        if(placeLeft||placeEnter||placeNumpad)Place();
     }
 
     private void FacePlayer(Camera cam)
@@ -196,7 +252,10 @@ internal sealed class SpawnPlacementTools
 
     private void Place()
     {
+        int frame=Time.frameCount;float now=Time.unscaledTime;
+        if(!PointerPressPolicy.AllowSpawnTrigger(_lastPlaceFrame,_lastPlaceTime,frame,now))return;
         if(!Valid){_app.Notify(Problem??"Место не подходит");return;}
+        _lastPlaceFrame=frame;_lastPlaceTime=now;
         var entry=Entry;float yaw=Yaw;
         if(Gordo)
         {
