@@ -53,7 +53,7 @@ internal sealed partial class ToolkitUi
         // ── Top Card: Native HDRP Upscaling (y = 108..314, h = 206) ──────────────────────
         L.Box(new Rect(0, 108, w, 206), GUIContent.none, _card);
         float titleW = iw * 0.44f;
-        L.Label(new Rect(pad, 114, titleW, 24), FpsLocCatalog.T("card.upscale.title"), _tableHeading);
+        L.Label(new Rect(pad, 110, titleW, 32), FpsLocCatalog.T("card.upscale.title"), _tableHeading);
 
         string liveRes;
         if (!upscaler.DrsWriteVerified && upscaler.DrsWriteReason != "pending")
@@ -62,11 +62,11 @@ internal sealed partial class ToolkitUi
             liveRes = FpsLocCatalog.Format("upscale.live.active", upscaler.ScaledSize.x, upscaler.ScaledSize.y, Screen.width, Screen.height, upscaler.ActiveRenderPercent);
         else
             liveRes = FpsLocCatalog.Format("upscale.live.off", Screen.width, Screen.height);
-        L.Label(new Rect(pad + titleW + 8f, 115, iw - titleW - 8f, 24), liveRes, _small);
+        L.Label(new Rect(pad + titleW + 8f, 113, iw - titleW - 8f, 28), liveRes, _small);
 
         string yes = FpsLocCatalog.T("upscale.hw.yes"), no = FpsLocCatalog.T("upscale.hw.no");
         string fgTag = upscaler.NativeFgDetected ? yes : FpsLocCatalog.T("upscale.hw.fgna");
-        L.Label(new Rect(pad, 140, iw, 22),
+        L.Label(new Rect(pad, 142, iw, 22),
             FpsLocCatalog.Format("upscale.hw.line",
                 upscaler.DlssDetected ? yes : no,
                 upscaler.Fsr2Detected ? yes : no,
@@ -163,7 +163,7 @@ internal sealed partial class ToolkitUi
 
         // ── Bottom Card: Frame Pacing & FG Companion (y = 322..466, h = 144) ─────────────
         L.Box(new Rect(0, 322, w, 144), GUIContent.none, _card);
-        L.Label(new Rect(pad, 328, iw, 26), FpsLocCatalog.T("card.pacing.title"), _tableHeading);
+        L.Label(new Rect(pad, 324, iw, 32), FpsLocCatalog.T("card.pacing.title"), _tableHeading);
 
         float halfW = (iw - 12f) / 2f;
         if (Button(new Rect(pad, 358, halfW, 38),
@@ -196,85 +196,85 @@ internal sealed partial class ToolkitUi
         // ── Top Row (3 clean columns, y = 108..276, h = 168) ─────────────────────────────
         // Col 1: Ranch & Actors
         L.Box(new Rect(0, 108, col, 168), GUIContent.none, _card);
-        L.Label(new Rect(pad, 112, iw, 24), FpsLocCatalog.T("card.actors.title"), _tableHeading);
+        L.Label(new Rect(pad, 109, iw, 32), FpsLocCatalog.T("card.actors.title"), _tableHeading);
 
-        if (Button(new Rect(pad, 138, iw, 28),
+        if (Button(new Rect(pad, 141, iw, 28),
             FpsLocCatalog.T(_deepDraft.ActorSkinAnimRelief ? "actors.skin.on" : "actors.skin.off"),
             _deepDraft.ActorSkinAnimRelief ? _selectedButton : _button))
         { _deepDraft = _deepDraft with { ActorSkinAnimRelief = !_deepDraft.ActorSkinAnimRelief }; _renderChanged = true; }
 
-        if (Button(new Rect(pad, 170, iw, 28),
+        if (Button(new Rect(pad, 173, iw, 28),
             FpsLocCatalog.T(_deepDraft.LooseItemRelief ? "actors.loose.on" : "actors.loose.off"),
             _deepDraft.LooseItemRelief ? _selectedButton : _button))
         { _deepDraft = _deepDraft with { LooseItemRelief = !_deepDraft.LooseItemRelief }; _renderChanged = true; }
 
-        if (Button(new Rect(pad, 202, iw, 28),
+        if (Button(new Rect(pad, 205, iw, 28),
             FpsLocCatalog.T(_deepDraft.ActorParticleThrottle ? "actors.fx.on" : "actors.fx.off"),
             _deepDraft.ActorParticleThrottle ? _selectedButton : _button))
         { _deepDraft = _deepDraft with { ActorParticleThrottle = !_deepDraft.ActorParticleThrottle }; _renderChanged = true; }
 
-        L.Label(new Rect(pad, 236, 66, 28), FpsLocCatalog.T("actors.radius"), _small);
+        L.Label(new Rect(pad, 238, 66, 28), FpsLocCatalog.T("actors.radius"), _small);
         float rx = pad + 68f, rw = (iw - 68f - 12f) / 4f;
         string mUnit = FpsLocCatalog.T("unit.m");
         for (int i = 0; i < FpsDeepPolicy.ActorDistancePresets.Length; i++)
         {
             int dist = FpsDeepPolicy.ActorDistancePresets[i];
-            if (Button(new Rect(rx + i * (rw + 4f), 236, rw, 28), dist + mUnit,
+            if (Button(new Rect(rx + i * (rw + 4f), 238, rw, 28), dist + mUnit,
                 _deepDraft.ActorReliefDistance == dist ? _selectedButton : _button))
             { _deepDraft = _deepDraft with { ActorReliefDistance = dist }; _renderChanged = true; }
         }
 
         // Col 2: HDRP Lighting, Fog & Grass Shadows
         L.Box(new Rect(x1, 108, col, 168), GUIContent.none, _card);
-        L.Label(new Rect(x1 + pad, 112, iw, 24), FpsLocCatalog.T("card.hdrp.short"), _tableHeading);
+        L.Label(new Rect(x1 + pad, 109, iw, 32), FpsLocCatalog.T("card.hdrp.short"), _tableHeading);
 
-        if (Button(new Rect(x1 + pad, 138, iw, 28),
+        if (Button(new Rect(x1 + pad, 141, iw, 28),
             FpsLocCatalog.T(_deepDraft.DisableVolumetricFog ? "hdrp.volfog.on" : "hdrp.volfog.off"),
             _deepDraft.DisableVolumetricFog ? _selectedButton : _button))
         { _deepDraft = _deepDraft with { DisableVolumetricFog = !_deepDraft.DisableVolumetricFog }; _renderChanged = true; }
 
-        if (Button(new Rect(x1 + pad, 170, iw, 28),
+        if (Button(new Rect(x1 + pad, 173, iw, 28),
             FpsLocCatalog.T(_deepDraft.DistantLightShadowsOff ? "hdrp.lights.on" : "hdrp.lights.off"),
             _deepDraft.DistantLightShadowsOff ? _selectedButton : _button))
         { _deepDraft = _deepDraft with { DistantLightShadowsOff = !_deepDraft.DistantLightShadowsOff }; _renderChanged = true; }
 
-        if (Button(new Rect(x1 + pad, 202, iw, 28),
+        if (Button(new Rect(x1 + pad, 205, iw, 28),
             FpsLocCatalog.T(_deepDraft.DecorShadowsOff ? "cull.decor.on" : "cull.decor.off"),
             _deepDraft.DecorShadowsOff ? _selectedButton : _button))
         { _deepDraft = _deepDraft with { DecorShadowsOff = !_deepDraft.DecorShadowsOff }; _renderChanged = true; }
 
-        L.Label(new Rect(x1 + pad, 236, 86, 28), FpsLocCatalog.T("hdrp.cascades.short"), _small);
+        L.Label(new Rect(x1 + pad, 238, 86, 28), FpsLocCatalog.T("hdrp.cascades.short"), _small);
         float cx = x1 + pad + 88f, cw = (iw - 88f - 8f) / 3f;
         for (int i = 0; i < DeepCascadeValues.Length; i++)
         {
             int val = DeepCascadeValues[i];
             string cap = val == 0 ? FpsLocCatalog.T("state.game") : val.ToString(CultureInfo.InvariantCulture);
-            if (Button(new Rect(cx + i * (cw + 4f), 236, cw, 28), cap,
+            if (Button(new Rect(cx + i * (cw + 4f), 238, cw, 28), cap,
                 _deepDraft.ShadowCascades == val ? _selectedButton : _button))
             { _deepDraft = _deepDraft with { ShadowCascades = val }; _renderChanged = true; }
         }
 
         // Col 3: Layer Culling, Terrain & Quality
         L.Box(new Rect(x2, 108, col, 168), GUIContent.none, _card);
-        L.Label(new Rect(x2 + pad, 112, iw, 24), FpsLocCatalog.T("card.layers.short"), _tableHeading);
+        L.Label(new Rect(x2 + pad, 109, iw, 32), FpsLocCatalog.T("card.layers.short"), _tableHeading);
 
         // Layer cull 4-chip row: Off (wider for RU/DE/PT) | 60% | 75% | 90%
-        L.Label(new Rect(x2 + pad, 138, 56, 28), FpsLocCatalog.T("cull.layers.label"), _small);
+        L.Label(new Rect(x2 + pad, 141, 56, 28), FpsLocCatalog.T("cull.layers.label"), _small);
         float lx = x2 + pad + 58f, availL = iw - 58f - 12f;
         float offW = Mathf.Max(64f, availL * 0.28f), pctW = (availL - offW) / 3f;
-        if (Button(new Rect(lx, 138, offW, 28), FpsLocCatalog.T("state.off"),
+        if (Button(new Rect(lx, 141, offW, 28), FpsLocCatalog.T("state.off"),
             !_deepDraft.SphericalLayerCull ? _selectedButton : _button))
         { _deepDraft = _deepDraft with { SphericalLayerCull = false }; _renderChanged = true; }
         for (int i = 0; i < FpsDeepPolicy.LayerScalePresets.Length; i++)
         {
             int pct = FpsDeepPolicy.LayerScalePresets[i];
-            if (Button(new Rect(lx + offW + 4f + i * (pctW + 4f), 138, pctW, 28), pct + "%",
+            if (Button(new Rect(lx + offW + 4f + i * (pctW + 4f), 141, pctW, 28), pct + "%",
                 _deepDraft.SphericalLayerCull && _deepDraft.LayerCullScalePercent == pct ? _selectedButton : _button))
             { _deepDraft = _deepDraft with { SphericalLayerCull = true, LayerCullScalePercent = pct }; _renderChanged = true; }
         }
 
         // Terrain row (full-width 3 pills: Game | Med | High)
-        L.Label(new Rect(x2 + pad, 170, 64, 28), FpsLocCatalog.T("cull.terrain.short"), _small);
+        L.Label(new Rect(x2 + pad, 173, 64, 28), FpsLocCatalog.T("cull.terrain.short"), _small);
         float tx = x2 + pad + 66f, tw3 = (iw - 66f - 8f) / 3f;
         for (int i = 0; i < DeepTerrainValues.Length; i++)
         {
@@ -282,29 +282,29 @@ internal sealed partial class ToolkitUi
             string cap = val == 0 ? FpsLocCatalog.T("state.game")
                 : val == 1 ? FpsLocCatalog.T("state.med")
                 : FpsLocCatalog.T("state.high");
-            if (Button(new Rect(tx + i * (tw3 + 4f), 170, tw3, 28), cap,
+            if (Button(new Rect(tx + i * (tw3 + 4f), 173, tw3, 28), cap,
                 _deepDraft.TerrainReliefLevel == val ? _selectedButton : _button))
             { _deepDraft = _deepDraft with { TerrainReliefLevel = val }; _renderChanged = true; }
         }
 
         // AA row (full-width 3 pills: Game | FXAA | Off)
-        L.Label(new Rect(x2 + pad, 202, 64, 28), FpsLocCatalog.T("qual.aa.short"), _small);
+        L.Label(new Rect(x2 + pad, 205, 64, 28), FpsLocCatalog.T("qual.aa.short"), _small);
         for (int i = 0; i < DeepAaValues.Length; i++)
         {
             int val = DeepAaValues[i];
             string cap = val == 0 ? FpsLocCatalog.T("state.game") : val == 1 ? "FXAA" : FpsLocCatalog.T("state.off");
-            if (Button(new Rect(tx + i * (tw3 + 4f), 202, tw3, 28), cap,
+            if (Button(new Rect(tx + i * (tw3 + 4f), 205, tw3, 28), cap,
                 _deepDraft.AntialiasingCap == val ? _selectedButton : _button))
             { _deepDraft = _deepDraft with { AntialiasingCap = val }; _renderChanged = true; }
         }
 
         // Skin weights row (full-width 3 pills: Game | 2 | 1 — spacious for RU/EN/JA/DE)
-        L.Label(new Rect(x2 + pad, 236, 64, 28), FpsLocCatalog.T("qual.skin.short"), _small);
+        L.Label(new Rect(x2 + pad, 238, 64, 28), FpsLocCatalog.T("qual.skin.short"), _small);
         for (int i = 0; i < DeepSkinValues.Length; i++)
         {
             int val = DeepSkinValues[i];
             string cap = val == 0 ? FpsLocCatalog.T("state.game") : val.ToString(CultureInfo.InvariantCulture);
-            if (Button(new Rect(tx + i * (tw3 + 4f), 236, tw3, 28), cap,
+            if (Button(new Rect(tx + i * (tw3 + 4f), 238, tw3, 28), cap,
                 _deepDraft.SkinWeightsCap == val ? _selectedButton : _button))
             { _deepDraft = _deepDraft with { SkinWeightsCap = val }; _renderChanged = true; }
         }
@@ -313,8 +313,8 @@ internal sealed partial class ToolkitUi
         float bpad = 16f, biw = w - bpad * 2f;
         L.Box(new Rect(0, 284, w, 182), GUIContent.none, _card);
         float fastBtnW = 364f;
-        L.Label(new Rect(bpad, 290, biw - fastBtnW - 12f, 24), FpsLocCatalog.T("card.passes.title"), _tableHeading);
-        if (Button(new Rect(bpad + biw - fastBtnW, 288, fastBtnW, 26),
+        L.Label(new Rect(bpad, 286, biw - fastBtnW - 12f, 32), FpsLocCatalog.T("card.passes.title"), _tableHeading);
+        if (Button(new Rect(bpad + biw - fastBtnW, 289, fastBtnW, 27),
             FpsLocCatalog.T(_deepDraft.FastQualityFlags ? "qual.flags.on" : "qual.flags.off"),
             _deepDraft.FastQualityFlags ? _selectedButton : _button))
         { _deepDraft = _deepDraft with { FastQualityFlags = !_deepDraft.FastQualityFlags }; _renderChanged = true; }
@@ -348,7 +348,7 @@ internal sealed partial class ToolkitUi
 
         // ── Top Full-Width Card: Adaptive FPS Target (y = 108..244, h = 136) ─────────────
         L.Box(new Rect(0, 108, w, 136), GUIContent.none, _card);
-        L.Label(new Rect(pad, 114, w - pad * 2f, 28), FpsLocCatalog.T("card.adaptive.title"), _tableHeading);
+        L.Label(new Rect(pad, 111, w - pad * 2f, 32), FpsLocCatalog.T("card.adaptive.title"), _tableHeading);
 
         float bw = (w - pad * 2f - 32f) / 5f;
         for (int i = 0; i < FpsDeepPolicy.AdaptiveTargets.Length; i++)
@@ -382,7 +382,7 @@ internal sealed partial class ToolkitUi
         float col = (w - 20f) / 2f, rx = col + 20f, iw = col - pad * 2f;
 
         L.Box(new Rect(0, 256, col, 208), GUIContent.none, _card);
-        L.Label(new Rect(pad, 264, iw, 28), FpsLocCatalog.T("card.telemetry.title"), _tableHeading);
+        L.Label(new Rect(pad, 260, iw, 32), FpsLocCatalog.T("card.telemetry.title"), _tableHeading);
         var snap = FpsTelemetry.Current;
         if (snap.Valid)
         {
@@ -413,7 +413,7 @@ internal sealed partial class ToolkitUi
         }
 
         L.Box(new Rect(rx, 256, col, 208), GUIContent.none, _card);
-        L.Label(new Rect(rx + pad, 264, iw, 28), FpsLocCatalog.T("card.relief.title"), _tableHeading);
+        L.Label(new Rect(rx + pad, 260, iw, 32), FpsLocCatalog.T("card.relief.title"), _tableHeading);
         if (deep.Active || upscaler.Active)
         {
             string fogTag = deep.VolumetricFogLeases > 0 ? FpsLocCatalog.T("state.off") : FpsLocCatalog.T("state.game");
